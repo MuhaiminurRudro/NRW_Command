@@ -14,9 +14,9 @@ const ROLE_OPTIONS: { value: OperatorRole; label: string }[] = [
 /** Demo role switcher: sets X-Actor / X-Actor-Role on every request (no real authentication). */
 export function RoleSwitch({ role, onRoleChange }: Props) {
   return (
-    <label className="role-switch">
+    <label className="role-switch" title="Demo only: the role decides which case actions you may take">
       <span className="label">Acting as</span>
-      <select value={role} onChange={(e) => onRoleChange(e.target.value as OperatorRole)}>
+      <select value={role} onChange={(e) => onRoleChange(e.target.value as OperatorRole)} aria-label="Acting as">
         {ROLE_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}

@@ -1,0 +1,8 @@
+flowchart LR
+  B["Browser<br/>(polls every 5 s)"] --> N["nginx :8080<br/>static UI + /api proxy"]
+  N --> T{"Read data token<br/>(1 row from a real table)"}
+  T -- "ok" --> C{"Cached body built<br/>under this token?"}
+  C -- "hit" --> R1["Cached JSON bytes"]
+  C -- "miss" --> BLD["Build once per endpoint<br/>(latest snapshot / one DMA's rows)"] --> R1
+  T -- "database error<br/>or breaker open" --> RO["DB guard: read-only mode<br/>last good GET answers,<br/>last_snapshot.json;<br/>every POST refused (503)"]
+  RO --> H["X-NRW-Read-Only header<br/>+ read_only field"]

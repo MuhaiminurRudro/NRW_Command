@@ -40,3 +40,5 @@ DB_READ_ONLY = Gauge("nrw_db_read_only", "1 while the API serves cached data bec
                      registry=REGISTRY)
 CACHE_SERVED = Counter("nrw_cached_responses_total", "Responses served from the read-only cache", ["route"],
                        registry=REGISTRY)
+READ_CACHE = Counter("nrw_read_cache_total", "Hot read endpoints served from the write-invalidated cache",
+                     ["endpoint", "result"], registry=REGISTRY)

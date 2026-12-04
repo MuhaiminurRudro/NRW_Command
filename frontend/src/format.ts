@@ -125,5 +125,47 @@ export const CASE_ACTION_LABEL: Record<string, string> = {
   wo_update: "Work order updated",
 };
 
+/** Work-order types in plain words. A connection review is a category of field check, never a finding (PDF §3, §15). */
+export const WO_TYPE_LABEL: Record<string, string> = {
+  suspected_leak: "Suspected leak",
+  meter_audit: "Meter audit",
+  pressure_survey: "Pressure survey",
+  illegal_connection_review: "Connection review (category only, not a finding)",
+};
+
+export function woTypeLabel(type: string): string {
+  return WO_TYPE_LABEL[type] ?? type.replace(/_/g, " ");
+}
+
 export const FALSE_POSITIVE_REASONS = ["billing_artifact", "demand_surge", "report_noise", "sensor_fault", "other"];
 export const RESOLUTION_CODES = ["leak_repaired", "no_leak_found", "sensor_fixed", "meter_issue", "referred", "other"];
+
+/** Plain-language names for the intelligence roles (the R-code is kept for traceability). */
+export const ROLE_PLAIN: Record<string, string> = {
+  temporal: "Flow anomalies",
+  hydraulic: "Pressure & work orders",
+  reports: "Citizen reports",
+  impact: "Impact (people, sites)",
+};
+
+/** Same thresholds as the map and auto-open: 60+ act now, 30+ elevated (a case opens). */
+export function priorityTier(score: number): "urgent" | "elevated" | "calm" {
+  if (score >= 60) return "urgent";
+  if (score >= 30) return "elevated";
+  return "calm";
+}
+
+/** Data problems worth showing in the queue row. Healthy inputs are not listed (details are in the drawer). */
+export function rowIssues(item: QueueItem, asOf: string): { text: string; level: Level }[] {
+  const out: { text: string; level: Level }[] = [];
+  const p = pressureState(item, asOf);
+  if (p.level === "bad" || p.level === "warn") out.push(p);
+  const m = metricsState(item, asOf);
+  if (m.level === "bad" || m.level === "warn") {
+    const t = item.factors.find((f) => f.role === "temporal");
+    out.push(t?.status === "down" ? { text: "R1 unavailable", level: "bad" } : { text: `${m.text} old`.replace("missing old", "missing"), level: m.level });
+  }
+  const r = item.factors.find((f) => f.role === "reports");
+  if (r?.status === "down") out.push({ text: "R3 unavailable", level: "bad" });
+  return out;
+}

@@ -1,0 +1,31 @@
+flowchart TD
+  S["Role outputs R1-R4 for one DMA<br/>(each: status, score, confidence, evidence)"] --> F3{"R1 pattern is<br/>billing artifact?"}
+  F3 -- yes --> F3Y["F3: loss signal of that day = 0<br/>next step: analyst data review, no crew<br/>review required"]
+  F3 -- no --> F2
+  F3Y --> F2{"Reports >= 0.5 while<br/>R1 and R2 < 0.3?"}
+  F2 -- yes --> F2Y["F2: report signal capped 0.5<br/>next step: verify reports (call-back)<br/>confidence <= 0.50, review"]
+  F2 -- no --> F4
+  F2Y --> F4{"Pressure feed stale, or metric<br/>flagged stale / estimated?"}
+  F4 -- yes --> F4Y["F4: R2 frozen at last live time<br/>caveat with the delay<br/>confidence <= 0.74 (never high)"]
+  F4 -- no --> F5
+  F4Y --> F5{"Pressure feed offline?"}
+  F5 -- yes --> F5Y["F5: R2 dropped for this DMA<br/>weights renormalised<br/>confidence <= 0.44, review"]
+  F5 -- no --> F6
+  F5Y --> F6{"R1 pattern multi-cause?"}
+  F6 -- yes --> F6Y["F6: narrative splits demand<br/>from suspected loss"]
+  F6 -- no --> F7
+  F6Y --> F7{"Any role down?"}
+  F7 -- yes --> F7Y["F7: weights renormalised<br/>confidence x 0.8 per missing role,<br/><= 0.74, review"]
+  F7 -- no --> F8
+  F7Y --> F8{"Recovering and its<br/>work order closed?"}
+  F8 -- yes --> F8Y["F8: recovery noted<br/>next step: monitor 48 h"]
+  F8 -- no --> F1
+  F8Y --> F1{"Two roles >= 0.5<br/>and all data fresh?"}
+  F1 -- yes --> F1Y["F1: evidence x 1.15<br/>high confidence allowed"]
+  F1 -- no --> C
+  F1Y --> C["Confidence = role confidences x agreement, then the caps above<br/>never high while any input is degraded; below 0.60 means review"]
+  C --> RK{"Learned ranker<br/>available?"}
+  RK -- yes --> P["priority = 100 x evidence x impact x gate(P actionable)"]
+  RK -- no --> F10["F10: MCDA fallback; confidence <= 0.74;<br/>every item review required"]
+  P --> OUT["Queue item: rank, factors, confidence + band, review flag,<br/>next safe step, crew suggestion, caveats, evidence IDs"]
+  F10 --> OUT

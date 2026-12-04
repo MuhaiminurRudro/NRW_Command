@@ -4,12 +4,12 @@ import { ApiError, api, getAdminToken, setAdminToken } from "../api/client";
 import type { BreakerState, FaultMode, SystemStatus } from "../api/types";
 import { READ_ONLY_HINT, useReadOnly } from "../readOnly";
 
-const FAULT_LABEL: Record<string, string> = {
-  temporal: "R1 Temporal (metrics anomaly role)",
-  hydraulic: "R2 Hydraulic (pressure and work orders)",
-  reports: "R3 Reports (citizen-report NLP)",
-  impact: "R4 Impact (population and critical sites)",
-  ranker: "Learned ranker (falls back to MCDA)",
+const FAULT_LABEL: Record<string, [string, string]> = {
+  temporal: ["Flow anomalies", "R1"],
+  hydraulic: ["Pressure & work orders", "R2"],
+  reports: ["Citizen reports", "R3"],
+  impact: ["Impact (people, sites)", "R4"],
+  ranker: ["Learned ranker", "falls back to MCDA"],
 };
 
 const MODE_LABEL: Record<FaultMode | "", string> = {
@@ -130,7 +130,12 @@ export function AdminPage({ status }: { status: SystemStatus | undefined }) {
 
   return (
     <>
-      <h2>Admin</h2>
+      <div className="page-head">
+        <div>
+          <h2>Admin</h2>
+          <div className="sub">Demo controls: simulate failures and watch the platform degrade safely.</div>
+        </div>
+      </div>
       {notice && (
         <div className={notice.ok ? "notice-ok" : "error-text"} role="status">
           {notice.text}
@@ -138,20 +143,23 @@ export function AdminPage({ status }: { status: SystemStatus | undefined }) {
       )}
 
       <section className="panel">
-        <h3>Fault injection and circuit breakers (demo)</h3>
-        <p className="muted small">
-          <strong>Switched off</strong>: the role is skipped; weights renormalise over the others (rule F7) and
-          confidence drops. <strong>Raises errors</strong> / <strong>times out</strong> ({"> "}role timeout): the real
-          failure path — after {breakers.hydraulic?.threshold ?? 3} failures in a row the breaker opens, the role is not
-          called until a half-open trial, and it recovers by itself once the fault is cleared. The ranker falls back to
-          MCDA and every item becomes REVIEW REQUIRED (F10). Faults from the environment (FAULTS=) are locked.
-        </p>
+        <h3>Simulate failures</h3>
+        <details className="help">
+          <summary>How faults work</summary>
+          <p>
+            <strong>Switched off</strong>: the role is skipped; weights renormalise over the others (rule F7) and
+            confidence drops. <strong>Raises errors</strong> / <strong>times out</strong>: the real failure path — after{" "}
+            {breakers.hydraulic?.threshold ?? 3} failures in a row the circuit breaker opens, the role is not called until a
+            trial run, and it recovers by itself once the fault is cleared. Without the learned ranker the backup (MCDA)
+            ranks and every item needs review (F10). Faults set by the environment (FAULTS=) are locked.
+          </p>
+        </details>
         {readOnly && <p className="error-text">{READ_ONLY_HINT} Only the database switch below works.</p>}
         <table className="grid faults-table">
           <thead>
             <tr>
               <th>Component</th>
-              <th>Fault</th>
+              <th>Simulate</th>
               <th>Status now</th>
             </tr>
           </thead>
@@ -163,7 +171,10 @@ export function AdminPage({ status }: { status: SystemStatus | undefined }) {
               return (
                 <tr key={name} className={mode || locked ? "fault-on" : ""}>
                   <td>
-                    <strong>{name}</strong> <span className="muted small">{FAULT_LABEL[name] ?? ""}</span>
+                    <div className="cell-title">{FAULT_LABEL[name]?.[0] ?? name}</div>
+                    <div className="cell-sub">
+                      {name} · {FAULT_LABEL[name]?.[1] ?? ""}
+                    </div>
                   </td>
                   <td>
                     {locked ? (
@@ -200,7 +211,8 @@ export function AdminPage({ status }: { status: SystemStatus | undefined }) {
             })}
             <tr className={dbOn ? "fault-on" : ""}>
               <td>
-                <strong>db</strong> <span className="muted small">Database (plan 7.6: read-only mode from cache)</span>
+                <div className="cell-title">Database</div>
+                <div className="cell-sub">db · read-only mode from cache</div>
               </td>
               <td>
                 <label className="inline-check">
@@ -239,6 +251,7 @@ export function AdminPage({ status }: { status: SystemStatus | undefined }) {
         {faults.isError && !readOnly && <p className="error-text">{errText(faults.error)}</p>}
       </section>
 
+      <div className="grid-2">
       <section className="panel">
         <h3>Admin token</h3>
         <p className="muted small">
@@ -296,6 +309,7 @@ export function AdminPage({ status }: { status: SystemStatus | undefined }) {
           </dd>
         </dl>
       </section>
+      </div>
     </>
   );
 }

@@ -1,7 +1,9 @@
 """DMA detail (evidence drawer, plan 6.3), map data (plan 6.4) and the crew board. Read-only."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -11,6 +13,7 @@ from app.clock import get_as_of
 from app.db import get_session
 from app.ml.features import BASELINE_DAYS, latest_features
 from app.models import Case, CitizenReport, CriticalSite, Crew, Dma
+from app.readcache import get_or_build
 from app.ranking.crew_optimizer import crew_status_at
 from app.roles.data import load_bundle
 from app.roles.temporal import _overlay_flags
@@ -27,10 +30,24 @@ def _num(v, nd=2):
 
 
 @router.get("/dma/{dma_id}")
-def dma_detail(dma_id: str, session: Session = Depends(get_session)) -> dict:
-    """Daily series with the R1 baseline band, reports, work orders, pressure events, sensors and sites."""
+def dma_detail(dma_id: str, session: Session = Depends(get_session)) -> Response:
+    """Daily series with the R1 baseline band, reports, work orders, pressure events, sensors and sites.
+
+    Built once per data change and DMA (any committed write invalidates it); an unknown DMA raises 404 and is not cached.
+    """
+    body = get_or_build(
+        f"dma:{dma_id}",
+        lambda: json.dumps(_dma_detail(dma_id, session), ensure_ascii=False, allow_nan=False,
+                           separators=(",", ":")).encode(),
+        "dma",
+        session,
+    )
+    return Response(content=body, media_type="application/json")
+
+
+def _dma_detail(dma_id: str, session: Session) -> dict:
     as_of = get_as_of(session)
-    bundle = load_bundle(session, as_of)
+    bundle = load_bundle(session, as_of, dma_id=dma_id)
     if dma_id not in bundle.dmas:
         raise HTTPException(404, f"unknown dma_id {dma_id}")
     df = bundle.metrics_for(dma_id)

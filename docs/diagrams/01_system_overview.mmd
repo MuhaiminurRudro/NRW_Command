@@ -1,0 +1,32 @@
+flowchart TB
+  subgraph SRC["1 - Sources"]
+    direction LR
+    DP["Data_Pack samples<br/>(read-only mount)"]
+    SC["Scenario bundles A-E,<br/>holdout"]
+    UP["UI upload / API / CLI"]
+    GEN["History generator<br/>seed 2026"]
+  end
+  SRC --> ING["2 - Ingest: normalise + validate against the provided JSON schemas"]
+  ING -->|"rejected rows"| REJ[("ingest_rejections<br/>+ ingest_reject log")]
+  ING -->|"ground_truth_tag"| VL[("validation_labels<br/>never read by roles")]
+  ING -->|"accepted, with source"| DB[("SQLite (WAL): metrics, reports, work orders,<br/>sensors, crews, sites, cases, snapshots")]
+  ING -->|"trigger (coalesced)"| RC
+  DB --> RC
+  subgraph RC["3 - Recompute pipeline (after every ingest, replay, reset, clock change)"]
+    direction LR
+    ROLES["R1 Flow anomalies<br/>R2 Pressure + work orders<br/>R3 Citizen reports<br/>R4 Impact"] --> FU["Fusion rules F1-F9<br/>confidence + review"]
+    FU --> RK{"Learned ranker<br/>healthy?"}
+    RK -->|yes| LR["Learned ranker<br/>(HGB, monotonic)"]
+    RK -->|"no: F10"| FB["Fallback MCDA<br/>+ review required"]
+    LR --> CO["Crew suggestion<br/>(shift + capacity)"]
+    FB --> CO
+    CO --> EX["Explainer: English card,<br/>Bangla + Banglish alerts"]
+  end
+  RC --> SNAP[("Queue snapshot<br/>+ last_snapshot.json")]
+  RC -->|"opens cases, no owner"| CASES[("Cases + append-only audit")]
+  SNAP --> API["4 - FastAPI, one process<br/>read cache + DB guard"]
+  DB --> API
+  API <--> UI["5 - Operator UI (React, nginx :8080)<br/>humans assign / acknowledge / resolve / close"]
+  API --> CASES
+  API --> MET["/metrics + JSON logs (PII redacted)"]
+  MET --> PROM["Prometheus"] --> GRAF["Grafana dashboard"]

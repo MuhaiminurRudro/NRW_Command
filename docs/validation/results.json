@@ -1,0 +1,5179 @@
+{
+ "r1": {
+  "generated": {
+   "n": 237,
+   "skipped_short_baseline": 58,
+   "per_class": {
+    "physical_loss": {
+     "support": 11,
+     "precision": 0.909,
+     "recall": 0.909,
+     "tp": 10,
+     "fp": 1,
+     "fn": 1
+    },
+    "billing_artifact": {
+     "support": 7,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 7,
+     "fp": 0,
+     "fn": 0
+    },
+    "demand_surge": {
+     "support": 4,
+     "precision": 0.5,
+     "recall": 0.75,
+     "tp": 3,
+     "fp": 3,
+     "fn": 1
+    },
+    "normal": {
+     "support": 215,
+     "precision": 0.991,
+     "recall": 0.981,
+     "tp": 211,
+     "fp": 2,
+     "fn": 4
+    }
+   },
+   "confusion": {
+    "physical_loss": {
+     "physical_loss": 10,
+     "billing_artifact": 0,
+     "demand_surge": 0,
+     "normal": 1
+    },
+    "billing_artifact": {
+     "physical_loss": 0,
+     "billing_artifact": 7,
+     "demand_surge": 0,
+     "normal": 0
+    },
+    "demand_surge": {
+     "physical_loss": 0,
+     "billing_artifact": 0,
+     "demand_surge": 3,
+     "normal": 1
+    },
+    "normal": {
+     "physical_loss": 1,
+     "billing_artifact": 0,
+     "demand_surge": 3,
+     "normal": 211
+    }
+   },
+   "false_alarms_on_ok_days": {
+    "n_ok_days": 215,
+    "physical_flags": 1,
+    "rows": [
+     {
+      "dma": "DMA-MOT-012",
+      "ts": "2025-11-16T00:00:00Z",
+      "source": "generated",
+      "tag": "ok",
+      "truth": "normal",
+      "pred_raw": "physical_loss",
+      "pred": "physical_loss"
+     }
+    ]
+   }
+  },
+  "real": {
+   "n": 10,
+   "rows": [
+    {
+     "dma": "DMA-BRD-005",
+     "ts": "2025-12-02T00:00:00Z",
+     "source": "holdout",
+     "tag": "physical_leak_onset",
+     "truth": "physical_loss",
+     "pred_raw": "physical_loss",
+     "pred": "physical_loss"
+    },
+    {
+     "dma": "DMA-DHN-003",
+     "ts": "2025-11-30T00:00:00Z",
+     "source": "original",
+     "tag": "billing_batch_artifact",
+     "truth": "billing_artifact",
+     "pred_raw": "billing_artifact",
+     "pred": "billing_artifact"
+    },
+    {
+     "dma": "DMA-GUL-014",
+     "ts": "2025-12-01T00:00:00Z",
+     "source": "original",
+     "tag": "physical_leak_onset",
+     "truth": "physical_loss",
+     "pred_raw": "physical_loss",
+     "pred": "physical_loss"
+    },
+    {
+     "dma": "DMA-JTR-002",
+     "ts": "2025-12-02T00:00:00Z",
+     "source": "scenario_a",
+     "tag": "billing_batch_artifact",
+     "truth": "billing_artifact",
+     "pred_raw": "billing_artifact",
+     "pred": "billing_artifact"
+    },
+    {
+     "dma": "DMA-MDP-007",
+     "ts": "2025-11-29T00:00:00Z",
+     "source": "original",
+     "tag": "heat_demand_surge",
+     "truth": "demand_surge",
+     "pred_raw": "demand_surge",
+     "pred": "demand_surge"
+    },
+    {
+     "dma": "DMA-MDP-007",
+     "ts": "2025-11-30T00:00:00Z",
+     "source": "original",
+     "tag": "physical_leak_onset",
+     "truth": "physical_loss",
+     "pred_raw": "physical_loss",
+     "pred": "physical_loss"
+    },
+    {
+     "dma": "DMA-MDP-007",
+     "ts": "2025-12-01T00:00:00Z",
+     "source": "original",
+     "tag": "physical_leak_onset",
+     "truth": "physical_loss",
+     "pred_raw": "physical_loss",
+     "pred": "physical_loss"
+    },
+    {
+     "dma": "DMA-MDP-007",
+     "ts": "2025-12-02T00:00:00Z",
+     "source": "scenario_d",
+     "tag": "physical_leak_onset",
+     "truth": "physical_loss",
+     "pred_raw": "physical_loss",
+     "pred": "physical_loss"
+    },
+    {
+     "dma": "DMA-MDP-007",
+     "ts": "2025-12-03T00:00:00Z",
+     "source": "scenario_d",
+     "tag": "heat_demand_surge",
+     "truth": "demand_surge",
+     "pred_raw": "multi_cause",
+     "pred": "physical_loss"
+    },
+    {
+     "dma": "DMA-UTT-011",
+     "ts": "2025-12-02T00:00:00Z",
+     "source": "holdout",
+     "tag": "ok",
+     "truth": "normal",
+     "pred_raw": "normal",
+     "pred": "normal"
+    }
+   ],
+   "per_class": {
+    "physical_loss": {
+     "support": 5,
+     "precision": 0.833,
+     "recall": 1.0,
+     "tp": 5,
+     "fp": 1,
+     "fn": 0
+    },
+    "billing_artifact": {
+     "support": 2,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0
+    },
+    "demand_surge": {
+     "support": 2,
+     "precision": 1.0,
+     "recall": 0.5,
+     "tp": 1,
+     "fp": 0,
+     "fn": 1
+    },
+    "normal": {
+     "support": 1,
+     "precision": 1.0,
+     "recall": 1.0,
+     "tp": 1,
+     "fp": 0,
+     "fn": 0
+    }
+   },
+   "correct": 9
+  },
+  "billing_without_flag": [
+   {
+    "dma": "DMA-BRD-005",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   },
+   {
+    "dma": "DMA-DHN-003",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   },
+   {
+    "dma": "DMA-DHN-003",
+    "ts": "2025-11-30T00:00:00Z",
+    "source": "original",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   },
+   {
+    "dma": "DMA-GUL-014",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   },
+   {
+    "dma": "DMA-JTR-002",
+    "ts": "2025-12-02T00:00:00Z",
+    "source": "scenario_a",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   },
+   {
+    "dma": "DMA-MDP-007",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "normal"
+   },
+   {
+    "dma": "DMA-MDP-019",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   },
+   {
+    "dma": "DMA-MOT-012",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "normal"
+   },
+   {
+    "dma": "DMA-UTT-011",
+    "ts": "2025-10-31T00:00:00Z",
+    "source": "generated",
+    "pred_with_flag": "billing_artifact",
+    "pred_without_flag": "billing_artifact"
+   }
+  ],
+  "detection_delay": [
+   {
+    "dma": "DMA-UTT-011",
+    "event_start": "2025-11-05",
+    "first_flagged": "2025-11-06",
+    "delay_days": 1,
+    "pattern": "physical_loss",
+    "nf_ratio": 1.259,
+    "cusum_onset": "2025-11-05",
+    "cusum_alarm": "2025-11-06",
+    "data": "generated"
+   },
+   {
+    "dma": "DMA-MOT-012",
+    "event_start": "2025-11-18",
+    "first_flagged": "2025-11-18",
+    "delay_days": 0,
+    "pattern": "physical_loss",
+    "nf_ratio": 1.143,
+    "cusum_onset": "2025-11-13",
+    "cusum_alarm": "2025-11-16",
+    "data": "generated"
+   },
+   {
+    "dma": "DMA-MDP-007",
+    "event_start": "2025-11-30",
+    "first_flagged": "2025-11-30",
+    "delay_days": 0,
+    "pattern": "physical_loss",
+    "nf_ratio": 1.52,
+    "cusum_onset": "2025-11-29",
+    "cusum_alarm": "2025-11-30",
+    "data": "provided"
+   },
+   {
+    "dma": "DMA-GUL-014",
+    "event_start": "2025-12-01",
+    "first_flagged": "2025-12-01",
+    "delay_days": 0,
+    "pattern": "physical_loss",
+    "nf_ratio": 1.178,
+    "cusum_onset": "2025-11-29",
+    "cusum_alarm": "2025-11-30",
+    "data": "provided"
+   }
+  ],
+  "gul_days": [
+   {
+    "day": "2025-11-28",
+    "pred": "normal",
+    "nf_ratio": 1.0,
+    "cusum_onset": null,
+    "cusum_alarm": null
+   },
+   {
+    "day": "2025-11-29",
+    "pred": "normal",
+    "nf_ratio": 1.049,
+    "cusum_onset": null,
+    "cusum_alarm": null
+   },
+   {
+    "day": "2025-11-30",
+    "pred": "physical_loss",
+    "nf_ratio": 1.088,
+    "cusum_onset": "2025-11-29",
+    "cusum_alarm": "2025-11-30"
+   },
+   {
+    "day": "2025-12-01",
+    "pred": "physical_loss",
+    "nf_ratio": 1.178,
+    "cusum_onset": "2025-11-29",
+    "cusum_alarm": "2025-11-30"
+   }
+  ]
+ },
+ "r2": {
+  "generated_in_sample": {
+   "n": 237,
+   "positives": 11,
+   "auc_learned": 1.0,
+   "auc_hand_set": 0.996
+  },
+  "real_out_of_sample": {
+   "n": 10,
+   "positives": 5,
+   "auc_learned": 0.84,
+   "auc_hand_set": 0.96
+  }
+ },
+ "r3": {
+  "rows": [
+   {
+    "report_id": "RPT-1001",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-GUL-014",
+    "method": "hint",
+    "true_dma": "DMA-GUL-014",
+    "intent": "low_pressure",
+    "true_intent": "low_pressure"
+   },
+   {
+    "report_id": "RPT-1002",
+    "pack_language": "en",
+    "detected": "en",
+    "true_language": "en",
+    "resolved_dma": "DMA-GUL-014",
+    "method": "hint",
+    "true_dma": "DMA-GUL-014",
+    "intent": "low_pressure",
+    "true_intent": "low_pressure"
+   },
+   {
+    "report_id": "RPT-1003",
+    "pack_language": "mixed",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-GUL-014",
+    "method": "hint",
+    "true_dma": "DMA-GUL-014",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-1010",
+    "pack_language": "en",
+    "detected": "mixed",
+    "true_language": "mixed",
+    "resolved_dma": "DMA-MDP-007",
+    "method": "hint",
+    "true_dma": "DMA-MDP-007",
+    "intent": "low_pressure",
+    "true_intent": "low_pressure"
+   },
+   {
+    "report_id": "RPT-1020",
+    "pack_language": "en",
+    "detected": "mixed",
+    "true_language": "mixed",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "low_pressure",
+    "true_intent": "low_pressure"
+   },
+   {
+    "report_id": "RPT-B-0001",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-B-0002",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-B-0003",
+    "pack_language": "en",
+    "detected": "en",
+    "true_language": "en",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-B-0004",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "low_pressure",
+    "true_intent": "low_pressure"
+   },
+   {
+    "report_id": "RPT-B-0005",
+    "pack_language": "en",
+    "detected": "en",
+    "true_language": "en",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "gazetteer",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-B-0006",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-B-0007",
+    "pack_language": "en",
+    "detected": "en",
+    "true_language": "en",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "gazetteer",
+    "true_dma": "DMA-DHN-003",
+    "intent": "low_pressure",
+    "true_intent": "low_pressure"
+   },
+   {
+    "report_id": "RPT-B-0008",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   },
+   {
+    "report_id": "RPT-B-0009",
+    "pack_language": "en",
+    "detected": "en",
+    "true_language": "en",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "gazetteer",
+    "true_dma": "DMA-DHN-003",
+    "intent": "other",
+    "true_intent": "other"
+   },
+   {
+    "report_id": "RPT-B-0010",
+    "pack_language": "bn",
+    "detected": "bn",
+    "true_language": "bn",
+    "resolved_dma": "DMA-DHN-003",
+    "method": "hint",
+    "true_dma": "DMA-DHN-003",
+    "intent": "no_water",
+    "true_intent": "no_water"
+   }
+  ],
+  "language": {
+   "correct": 15,
+   "n": 15,
+   "pack_labels_correct": 12
+  },
+  "dma": {
+   "correct": 15,
+   "n": 15
+  },
+  "intent": {
+   "correct": 15,
+   "n": 15
+  },
+  "dedup_with_pack_labels": {
+   "truth_pairs": 11,
+   "predicted_pairs": 11,
+   "tp": 11,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "dedup_labels_hidden": {
+   "truth_pairs": 11,
+   "predicted_pairs": 6,
+   "tp": 6,
+   "precision": 1.0,
+   "recall": 0.545
+  },
+  "incidents_with_pack_labels": {
+   "truth_pairs": 48,
+   "predicted_pairs": 48,
+   "tp": 48,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "incidents_labels_hidden": {
+   "truth_pairs": 48,
+   "predicted_pairs": 48,
+   "tp": 48,
+   "precision": 1.0,
+   "recall": 1.0
+  },
+  "incident_count_hidden": 4,
+  "incident_count_truth": 4,
+  "dup_type_hidden": {
+   "RPT-B-0002": "similar",
+   "RPT-B-0008": "similar",
+   "RPT-B-0010": "similar"
+  }
+ },
+ "ranking": {
+  "states": {
+   "baseline": {
+    "scenarios": [],
+    "relevant": [
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 104.54,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 103.15,
+        "band": "high",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.43,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.16,
+        "band": "high",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 103.15,
+      "highest_other_priority": 2.43,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 104.62,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 103.24,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 16.19,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 1.04,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 103.24,
+      "highest_other_priority": 16.19,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 77.36,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 39.82,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.29,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 39.82,
+      "highest_other_priority": 5.02,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 2,
+      "top2_changed": true
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-BRD-005",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 94.68,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 79.15,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 79.15,
+      "highest_other_priority": 0.0,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 120.31,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 104.18,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.24,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.21,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 104.18,
+      "highest_other_priority": 3.24,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 61.62,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 58.5,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.61,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.12,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 58.5,
+      "highest_other_priority": 1.61,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     }
+    }
+   },
+   "A billing spike": {
+    "scenarios": [
+     "a"
+    ],
+    "relevant": [
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 96.88,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 88.95,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.56,
+        "band": "medium",
+        "review": true,
+        "pattern": "billing_artifact",
+        "next": "data_review"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.1,
+        "band": "high",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 88.95,
+      "highest_other_priority": 2.56,
+      "decoy": "DMA-JTR-002",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 96.96,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 89.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.41,
+        "band": "medium",
+        "review": true,
+        "pattern": "billing_artifact",
+        "next": "data_review"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 89.02,
+      "highest_other_priority": 3.41,
+      "decoy": "DMA-JTR-002",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 67.35,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 35.63,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.29,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.19,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 35.63,
+      "highest_other_priority": 5.29,
+      "decoy": "DMA-JTR-002",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-BRD-005",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 95.02,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 70.44,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "billing_artifact",
+        "next": "data_review"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 70.44,
+      "highest_other_priority": 0.0,
+      "decoy": "DMA-JTR-002",
+      "decoy_rank": 5,
+      "rank_changes": 6,
+      "top2_changed": true
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 118.26,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 105.7,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.42,
+        "band": "low",
+        "review": true,
+        "pattern": "billing_artifact",
+        "next": "data_review"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.14,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 105.7,
+      "highest_other_priority": 3.42,
+      "decoy": "DMA-JTR-002",
+      "decoy_rank": 3,
+      "rank_changes": 2,
+      "top2_changed": true
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 59.71,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 54.43,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "billing_artifact",
+        "next": "data_review"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 54.43,
+      "highest_other_priority": 1.69,
+      "decoy": "DMA-JTR-002",
+      "decoy_rank": 3,
+      "rank_changes": 2,
+      "top2_changed": true
+     }
+    }
+   },
+   "B report flood": {
+    "scenarios": [
+     "b"
+    ],
+    "relevant": [
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 104.54,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 103.15,
+        "band": "high",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 2.62,
+        "band": "medium",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.43,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 103.15,
+      "highest_other_priority": 2.62,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 104.62,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 103.24,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 17.49,
+        "band": "medium",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 16.19,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 103.24,
+      "highest_other_priority": 17.49,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 77.36,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 39.82,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 4.81,
+        "band": "low",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 39.82,
+      "highest_other_priority": 5.02,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 4,
+      "rank_changes": 4,
+      "top2_changed": true
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 94.68,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 79.15,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 3.53,
+        "band": "low",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 79.15,
+      "highest_other_priority": 3.53,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 120.31,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 104.18,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.24,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.21,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 104.18,
+      "highest_other_priority": 3.24,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 4,
+      "rank_changes": 2,
+      "top2_changed": false
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 61.62,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 58.5,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 1.99,
+        "band": "low",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.61,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 58.5,
+      "highest_other_priority": 1.99,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     }
+    }
+   },
+   "C stale pressure": {
+    "scenarios": [
+     "c"
+    ],
+    "relevant": [
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 94.68,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 89.7,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.43,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.16,
+        "band": "high",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 89.7,
+      "highest_other_priority": 2.43,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 95.8,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 89.77,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 16.19,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 1.04,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 89.77,
+      "highest_other_priority": 16.19,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-MDP-007",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 77.36,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 0.41,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.29,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 0.5,
+      "mrr": 1.0,
+      "relevant_on_top": false,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 3
+      },
+      "lowest_relevant_priority": 0.41,
+      "highest_other_priority": 5.02,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 3,
+      "top2_changed": true
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-BRD-005",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 94.68,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 79.15,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 79.15,
+      "highest_other_priority": 0.0,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 145.8,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 104.18,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.24,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.21,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 104.18,
+      "highest_other_priority": 3.24,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 64.18,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 58.5,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.61,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.12,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 58.5,
+      "highest_other_priority": 1.61,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     }
+    }
+   },
+   "B + C": {
+    "scenarios": [
+     "b",
+     "c"
+    ],
+    "relevant": [
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 94.68,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 89.7,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 2.62,
+        "band": "medium",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.43,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 89.7,
+      "highest_other_priority": 2.62,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 95.8,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 89.77,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 17.49,
+        "band": "medium",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 16.19,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 89.77,
+      "highest_other_priority": 17.49,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 77.36,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 4.81,
+        "band": "low",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 0.41,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 0.5,
+      "mrr": 1.0,
+      "relevant_on_top": false,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 4
+      },
+      "lowest_relevant_priority": 0.41,
+      "highest_other_priority": 5.02,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 3,
+      "top2_changed": true
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 94.68,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 79.15,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 3.53,
+        "band": "low",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 79.15,
+      "highest_other_priority": 3.53,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 145.8,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 104.18,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.24,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.21,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 104.18,
+      "highest_other_priority": 3.24,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 4,
+      "rank_changes": 2,
+      "top2_changed": false
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 64.18,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 58.5,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "check_feed"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 1.99,
+        "band": "low",
+        "review": true,
+        "pattern": "report_driven_suspicion",
+        "next": "verify_reports"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.61,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 58.5,
+      "highest_other_priority": 1.99,
+      "decoy": "DMA-DHN-003",
+      "decoy_rank": 3,
+      "rank_changes": 0,
+      "top2_changed": false
+     }
+    }
+   },
+   "D combined stress": {
+    "scenarios": [
+     "d"
+    ],
+    "relevant": [
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-DHN-003",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 86.64,
+        "band": "medium",
+        "review": false,
+        "pattern": "multi_cause",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 82.13,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.93,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 82.13,
+      "highest_other_priority": 2.93,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-DHN-003",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 86.71,
+        "band": "medium",
+        "review": true,
+        "pattern": "multi_cause",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 82.2,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 18.97,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 82.2,
+      "highest_other_priority": 18.97,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-DHN-003",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 62.26,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 32.94,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 29.74,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 0.5,
+      "mrr": 1.0,
+      "relevant_on_top": false,
+      "relevant_ranks": {
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 3
+      },
+      "lowest_relevant_priority": 29.74,
+      "highest_other_priority": 32.94,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 3,
+      "top2_changed": true
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-BRD-005",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 96.56,
+        "band": "low",
+        "review": true,
+        "pattern": "multi_cause",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 65.66,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 65.66,
+      "highest_other_priority": 0.0,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-DHN-003",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 115.52,
+        "band": "low",
+        "review": true,
+        "pattern": "multi_cause",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 108.55,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.91,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 108.55,
+      "highest_other_priority": 3.91,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-DHN-003",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 57.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "multi_cause",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 52.06,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.89,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 52.06,
+      "highest_other_priority": 1.89,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     }
+    }
+   },
+   "E case closure": {
+    "scenarios": [
+     "e"
+    ],
+    "relevant": [
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 88.95,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 3.15,
+        "band": "high",
+        "review": false,
+        "pattern": "recovering",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.56,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.1,
+        "band": "high",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 88.95,
+      "highest_other_priority": 3.15,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 89.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 21.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "recovering",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 17.07,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.09,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 89.02,
+      "highest_other_priority": 21.02,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 35.63,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.3,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 3.9,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.19,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 35.63,
+      "highest_other_priority": 5.3,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 2,
+      "top2_changed": true
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-BRD-005",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 95.02,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 2.55,
+        "band": "low",
+        "review": true,
+        "pattern": "recovering",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 95.02,
+      "highest_other_priority": 2.55,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-JTR-002",
+       "DMA-GUL-014",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 118.26,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.42,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 3.3,
+        "band": "medium",
+        "review": true,
+        "pattern": "recovering",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.14,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 118.26,
+      "highest_other_priority": 3.42,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 2,
+      "top2_changed": true
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-BRD-005",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 59.71,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 2.25,
+        "band": "medium",
+        "review": true,
+        "pattern": "recovering",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 59.71,
+      "highest_other_priority": 2.25,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     }
+    }
+   },
+   "holdout": {
+    "scenarios": [
+     "holdout"
+    ],
+    "relevant": [
+     "DMA-BRD-005",
+     "DMA-GUL-014",
+     "DMA-MDP-007"
+    ],
+    "runs": {
+     "full": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-JTR-002",
+       "DMA-UTT-011",
+       "DMA-DHN-003",
+       "DMA-MOT-012",
+       "DMA-MDP-019"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 96.88,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 88.95,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 68.12,
+        "band": "medium",
+        "review": false,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 2.56,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.4,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.1,
+        "band": "high",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": false,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-BRD-005": 3,
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 68.12,
+      "highest_other_priority": 2.56,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "fallback": {
+      "ranker": "fallback-mcda-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-JTR-002",
+       "DMA-UTT-011",
+       "DMA-DHN-003",
+       "DMA-MOT-012",
+       "DMA-MDP-019"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 96.96,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 89.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 68.17,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 17.07,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 2.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-BRD-005": 3,
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 68.17,
+      "highest_other_priority": 17.07,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 0,
+      "top2_changed": false
+     },
+     "no_temporal": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-GUL-014",
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-JTR-002",
+       "DMA-DHN-003",
+       "DMA-MOT-012",
+       "DMA-MDP-019",
+       "DMA-UTT-011"
+      ],
+      "items": [
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 67.35,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 35.63,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 25.37,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 5.3,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.19,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.0,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-BRD-005": 3,
+       "DMA-GUL-014": 1,
+       "DMA-MDP-007": 2
+      },
+      "lowest_relevant_priority": 25.37,
+      "highest_other_priority": 5.3,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 4,
+      "top2_changed": false
+     },
+     "no_hydraulic": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-GUL-014",
+       "DMA-UTT-011",
+       "DMA-DHN-003",
+       "DMA-JTR-002",
+       "DMA-MDP-019",
+       "DMA-MOT-012"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 95.02,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 73.87,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 70.44,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.57,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.0,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-BRD-005": 2,
+       "DMA-GUL-014": 3,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 70.44,
+      "highest_other_priority": 0.57,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 8,
+      "top2_changed": true
+     },
+     "no_reports": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-GUL-014",
+       "DMA-BRD-005",
+       "DMA-JTR-002",
+       "DMA-UTT-011",
+       "DMA-DHN-003",
+       "DMA-MOT-012",
+       "DMA-MDP-019"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 118.26,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 105.7,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 90.82,
+        "band": "low",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 3.42,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.54,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.14,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.02,
+        "band": "low",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.02,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-BRD-005": 3,
+       "DMA-GUL-014": 2,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 90.82,
+      "highest_other_priority": 3.42,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 2,
+      "top2_changed": true
+     },
+     "no_impact": {
+      "ranker": "learned-hgb-1.0",
+      "order": [
+       "DMA-MDP-007",
+       "DMA-BRD-005",
+       "DMA-GUL-014",
+       "DMA-JTR-002",
+       "DMA-UTT-011",
+       "DMA-DHN-003",
+       "DMA-MOT-012",
+       "DMA-MDP-019"
+      ],
+      "items": [
+       {
+        "dma": "DMA-MDP-007",
+        "priority": 59.71,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-BRD-005",
+        "priority": 58.6,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-GUL-014",
+        "priority": 54.43,
+        "band": "medium",
+        "review": true,
+        "pattern": "physical_loss",
+        "next": "acoustic_survey"
+       },
+       {
+        "dma": "DMA-JTR-002",
+        "priority": 1.69,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-UTT-011",
+        "priority": 0.37,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-DHN-003",
+        "priority": 0.08,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MOT-012",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       },
+       {
+        "dma": "DMA-MDP-019",
+        "priority": 0.01,
+        "band": "medium",
+        "review": true,
+        "pattern": "normal",
+        "next": "monitor"
+       }
+      ],
+      "p_at_2": 1.0,
+      "mrr": 1.0,
+      "relevant_on_top": true,
+      "relevant_ranks": {
+       "DMA-BRD-005": 2,
+       "DMA-GUL-014": 3,
+       "DMA-MDP-007": 1
+      },
+      "lowest_relevant_priority": 54.43,
+      "highest_other_priority": 1.69,
+      "decoy": null,
+      "decoy_rank": null,
+      "rank_changes": 3,
+      "top2_changed": true
+     }
+    }
+   }
+  },
+  "generated_leak_days": {
+   "rows": [
+    {
+     "day": "2025-11-05",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-06",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-07",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-08",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-09",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-10",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-11",
+     "leak_dma": "DMA-UTT-011",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-18",
+     "leak_dma": "DMA-MOT-012",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-19",
+     "leak_dma": "DMA-MOT-012",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-20",
+     "leak_dma": "DMA-MOT-012",
+     "learned": 1,
+     "fallback": 1
+    },
+    {
+     "day": "2025-11-21",
+     "leak_dma": "DMA-MOT-012",
+     "learned": 1,
+     "fallback": 1
+    }
+   ],
+   "learned": {
+    "days": 11,
+    "mrr": 1.0,
+    "hit_at_1": 11,
+    "hit_at_2": 11
+   },
+   "fallback": {
+    "days": 11,
+    "mrr": 1.0,
+    "hit_at_1": 11,
+    "hit_at_2": 11
+   }
+  }
+ },
+ "meta": {
+  "generated_at": "2026-12-04T16:47:14Z",
+  "models": "models-1.1",
+  "train_rows": 237
+ }
+}

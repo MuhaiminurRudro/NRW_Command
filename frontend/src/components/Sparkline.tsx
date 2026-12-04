@@ -8,8 +8,8 @@ interface Props {
   band: ValueBand | null | undefined;
 }
 
-const W = 300;
-const H = 70;
+const W = 520;
+const H = 80;
 const PAD = 4;
 const DATA_FLAGS = new Set(["billing_batch", "stale", "estimated"]);
 

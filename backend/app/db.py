@@ -35,6 +35,10 @@ def init_engine(db_path: Path) -> Engine:
         cur.execute("PRAGMA busy_timeout=5000")
         cur.close()
 
+    from app import readcache
+
+    readcache.install(engine)  # any committed write invalidates the cached hot reads
+
     if _engine is not None:
         _engine.dispose()
     _engine = engine

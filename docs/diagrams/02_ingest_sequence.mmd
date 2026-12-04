@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant Src as UI / API / CLI / scenario replay
+  participant Ing as Ingest service
+  participant Val as Validator
+  participant DB as SQLite
+  participant Rc as Recompute pipeline
+  participant Obs as Logs + metrics
+  Src->>Ing: file + kind (+ source, e.g. scenario_c)
+  Ing->>Ing: read as text, split flags on the pipe, "null" to None, Bangla digits to 0-9, times to UTC
+  Ing->>Val: row dicts
+  Val->>Val: JSON schema (Draft 2020-12 + date-time), dma_id in master list, original rows never overwritten
+  Val->>DB: rejected rows to ingest_rejections (reason code)
+  Val-->>Obs: ingest_reject event + nrw_ingest_rejections_total
+  Val->>DB: accepted rows upserted by natural key, with source + batch id
+  Ing->>DB: ground_truth_tag to validation_labels only
+  Ing->>Rc: trigger recompute (runs coalesce)
+  Rc->>DB: new queue snapshot, R3 annotations, cases opened (unowned), events
+  Rc-->>Obs: fusion_run + fusion_decision events, fusion duration
+  Note over DB: commit writes a new data token, so every API process drops its read cache

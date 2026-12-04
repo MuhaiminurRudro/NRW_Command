@@ -9,16 +9,17 @@ import type { MapDma } from "../api/types";
 import { ACTION_LABEL, PATTERN_LABEL } from "../format";
 import { setQuery } from "../router";
 
+// OSM tiles, muted to greyscale in CSS so the DMA colours stand out. VITE_TILE_URL overrides (e.g. a local server).
 const TILE_URL = import.meta.env.VITE_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_ATTRIBUTION = "&copy; OpenStreetMap contributors";
 
 /** Fill colour by priority (same thresholds as auto-open: 30 opens a case). */
 function fill(d: MapDma): string {
   const p = d.priority ?? 0;
-  if (p >= 60) return "#b3261e";
-  if (p >= 30) return "#e07a1f";
-  if (p >= 10) return "#e8c547";
-  return "#7fb38f";
+  if (p >= 60) return "#dc2626";
+  if (p >= 30) return "#f59e0b";
+  if (p >= 10) return "#facc15";
+  return "#94a3b8";
 }
 
 /** Rank label to the right of the polygon (non-interactive, so the polygon keeps its hover tooltip). */
@@ -83,24 +84,18 @@ export function MapPage({ selectedDma }: { selectedDma: string | null }) {
   return (
     <>
       <div className="page-head">
-        <h2>
-          DMA map <span className="muted small">(click a DMA for evidence)</span>
-        </h2>
-        <div className="head-actions small">
-          <label>
+        <div>
+          <h2>Map</h2>
+          <div className="sub">Areas coloured by priority. Click an area for its details.</div>
+        </div>
+        <div className="head-actions">
+          <label className="toggle">
             <input type="checkbox" checked={showSites} onChange={(e) => setShowSites(e.target.checked)} /> critical sites
           </label>
-          <label>
+          <label className="toggle">
             <input type="checkbox" checked={showReports} onChange={(e) => setShowReports(e.target.checked)} /> report clusters
           </label>
         </div>
-      </div>
-      <div className="legend muted small map-legend">
-        Priority: <span className="sw" style={{ background: "#b3261e" }} /> ≥ 60 <span className="sw" style={{ background: "#e07a1f" }} /> 30–60 (case
-        opens) <span className="sw" style={{ background: "#e8c547" }} /> 10–30 <span className="sw" style={{ background: "#7fb38f" }} /> &lt; 10 ·
-        dashed outline = approximate boundary ({approx} of {data?.dmas.length ?? 0} DMAs, generated around the centroid) · blue
-        rings = 400 m around schools, clinics and hospitals · orange dots = citizen-report clusters (size = unique reports) ·
-        grey dots = reports with no DMA (F9)
       </div>
       {tilesFailed && (
         <div className="banner banner-mock map-note">Basemap tiles could not be loaded (offline?). Showing DMA polygons only.</div>
@@ -108,6 +103,21 @@ export function MapPage({ selectedDma }: { selectedDma: string | null }) {
       {map.isError && <p className="error-text">Map unavailable: {(map.error as Error).message}</p>}
       {data && bounds && (
         <div className="map-wrap">
+          <div className="legend map-legend" aria-label="Map legend">
+            <strong>Priority</strong>
+            <span><span className="sw" style={{ background: "#dc2626" }} />60+ act now</span>
+            <span><span className="sw" style={{ background: "#f59e0b" }} />30–60 case opens</span>
+            <span><span className="sw" style={{ background: "#facc15" }} />10–30</span>
+            <span><span className="sw" style={{ background: "#94a3b8" }} />below 10</span>
+            <span className="muted">dashed = approximate boundary ({approx} of {data.dmas.length})</span>
+            {showSites && <span><span className="ring" style={{ border: "2px solid #2563eb" }} />400 m around schools, clinics</span>}
+            {showReports && (
+              <>
+                <span><span className="ring" style={{ border: "2.5px solid #b45309" }} />citizen-report cluster</span>
+                <span><span className="ring" style={{ background: "#9aa5b1" }} />report with no area (F9)</span>
+              </>
+            )}
+          </div>
           <MapContainer bounds={bounds} boundsOptions={{ padding: [24, 24] }} zoomSnap={0.25} zoomDelta={0.5} className="map" scrollWheelZoom>
             <FitBounds bounds={bounds} />
             {!tilesFailed && (
@@ -123,11 +133,11 @@ export function MapPage({ selectedDma }: { selectedDma: string | null }) {
                 positions={ring(d)}
                 className={`dma-poly dma-${d.dma_id}`}
                 pathOptions={{
-                  color: selectedDma === d.dma_id ? "#13202d" : d.review_required ? "#7a1712" : "#33414f",
+                  color: selectedDma === d.dma_id ? "#0f172a" : "#475569",
                   weight: selectedDma === d.dma_id ? 4 : 2,
                   dashArray: d.approximate ? "6 5" : undefined,
                   fillColor: fill(d),
-                  fillOpacity: 0.55,
+                  fillOpacity: 0.6,
                 }}
                 eventHandlers={{ click: () => setQuery("dma", d.dma_id) }}
               >
@@ -138,7 +148,7 @@ export function MapPage({ selectedDma }: { selectedDma: string | null }) {
                   {d.name}
                   <br />
                   priority {d.priority?.toFixed(1) ?? "—"} · {d.band ?? "—"} confidence
-                  {d.review_required ? " · REVIEW REQUIRED" : ""}
+                  {d.review_required ? " · needs review" : ""}
                   <br />
                   {d.patterns.map((p) => PATTERN_LABEL[p]).join(", ") || "—"}
                   {d.next_action ? ` · next: ${ACTION_LABEL[d.next_action]}` : ""}
@@ -162,7 +172,7 @@ export function MapPage({ selectedDma }: { selectedDma: string | null }) {
             ))}
             {showSites &&
               data.sites.map((s) => (
-                <Circle key={s.site_id} center={[s.lat, s.lon]} radius={s.radius_m} pathOptions={{ color: "#2f6fb3", weight: 1, fillOpacity: 0.08 }}>
+                <Circle key={s.site_id} center={[s.lat, s.lon]} radius={s.radius_m} pathOptions={{ color: "#2563eb", weight: 1, fillOpacity: 0.06 }}>
                   <Tooltip>
                     {s.name} ({s.type}) · {s.dma_id} · 400 m buffer
                   </Tooltip>
@@ -173,9 +183,10 @@ export function MapPage({ selectedDma }: { selectedDma: string | null }) {
                 <CircleMarker
                   key={c.cluster_id}
                   center={[c.lat as number, c.lon as number]}
-                  radius={5 + Math.min(10, c.unique * 1.5)}
+                  radius={6 + Math.min(10, c.unique * 1.5)}
                   className="cluster-marker"
-                  pathOptions={{ color: "#7a3d00", fillColor: "#e07a1f", fillOpacity: 0.85, weight: 1 }}
+                  // A ring, not a disc: the area's priority colour must stay visible under the cluster.
+                  pathOptions={{ color: "#b45309", fillColor: "#f59e0b", fillOpacity: 0.1, weight: 2.5 }}
                   eventHandlers={{ click: () => setQuery("dma", c.dma_id) }}
                 >
                   <Tooltip>

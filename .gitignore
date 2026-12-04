@@ -13,7 +13,6 @@ frontend/dist/
 *.db-wal
 *.db-shm
 backend/var/
-loadtest/results/*.json
 e2e/results/
 
 # Provided archive duplicates and macOS metadata

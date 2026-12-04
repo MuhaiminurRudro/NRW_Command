@@ -19,7 +19,7 @@ const TABS: { path: string; label: string }[] = [
   { path: "/", label: "Queue" },
   { path: "/map", label: "Map" },
   { path: "/cases", label: "Cases" },
-  { path: "/data", label: "Data & scenarios" },
+  { path: "/data", label: "Data" },
   { path: "/admin", label: "Admin" },
 ];
 
@@ -44,10 +44,15 @@ export default function App() {
 
   const selectedDma = loc.query.get("dma");
   const selected = live?.items.find((i) => i.dma_id === selectedDma);
-  const closeDrawer = useCallback(() => setQuery("dma", null), []);
+  const closeDrawer = useCallback(() => {
+    const dma = new URLSearchParams(window.location.search).get("dma");
+    setQuery("dma", null);
+    // Give focus back to the row that opened the drawer, so keyboard users keep their place in the queue.
+    if (dma) requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-dma="${CSS.escape(dma)}"]`)?.focus());
+  }, []);
 
-  // The drawer opens below the system bar and tabs so AS OF, role health and the role switcher stay visible.
-  const chrome = useRef<HTMLDivElement>(null);
+  // The drawer opens below the top bar so the clock, system status and the role switcher stay visible.
+  const chrome = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const el = chrome.current;
     if (!el) return;
@@ -67,8 +72,19 @@ export default function App() {
   return (
     <ReadOnlyContext.Provider value={readOnly}>
       <div className="app">
-        <div ref={chrome}>
-          <SystemBar status={status.data} error={apiDown} />
+        <header className="topbar" ref={chrome}>
+          <a
+            className="brand"
+            href="/"
+            aria-label="NRW Command: investigation queue"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate("/");
+            }}
+          >
+            <span className="logo" aria-hidden="true">◆</span>
+            <span className="brand-name">NRW Command</span>
+          </a>
           <nav className="tabs" aria-label="Sections">
             {TABS.map((t) => (
               <a
@@ -84,32 +100,40 @@ export default function App() {
                 {t.label}
               </a>
             ))}
-            <RoleSwitch role={role} onRoleChange={changeRole} />
           </nav>
-        </div>
+          <div className="topbar-right">
+            <SystemBar status={status.data} error={apiDown} />
+            <span className="clock" title="Simulated clock (AS_OF). All ages are measured from this time.">
+              <span className="muted">As of</span>
+              {status.data ? `${status.data.as_of_dhaka} Dhaka` : "—"}
+            </span>
+            <RoleSwitch role={role} onRoleChange={changeRole} />
+          </div>
+        </header>
         {apiDown && (
-          <div className="banner banner-error">
-            API unreachable — showing the last known data, received at{" "}
-            {queue.dataUpdatedAt ? new Date(queue.dataUpdatedAt).toLocaleTimeString("en-GB") : "—"} (browser time). Do
-            not act on it without checking.
+          <div className="banner banner-error" role="alert">
+            <strong>API unreachable.</strong> Showing the last data received at{" "}
+            {queue.dataUpdatedAt ? new Date(queue.dataUpdatedAt).toLocaleTimeString("en-GB") : "—"} (browser time). Check
+            before acting on it.
           </div>
         )}
         {readOnly && !apiDown && (
-          <div className="banner banner-error banner-readonly" role="alert">
-            Read-only — database unavailable. Showing data cached at {readOnly.cached_at_dhaka} Dhaka (
-            {new Date(readOnly.cached_at).toLocaleTimeString("en-GB")} browser time). Case actions, uploads and replays
-            are disabled until it recovers
-            {readOnly.retry_in_s != null ? `; next retry in about ${Math.ceil(readOnly.retry_in_s)} s` : ""}.
+          <div className="banner banner-readonly" role="alert">
+            <strong>Read-only — database unavailable.</strong> Showing data cached at {readOnly.cached_at_dhaka} Dhaka (
+            {new Date(readOnly.cached_at).toLocaleTimeString("en-GB")} browser time). Case actions, uploads and replays are
+            paused
+            {readOnly.retry_in_s != null ? `; retrying in about ${Math.ceil(readOnly.retry_in_s)} s` : ""}.
           </div>
         )}
         {!live && (
           <div className="banner banner-mock">
-            No queue snapshot yet. The platform computes one at startup and after every ingest
-            {queue.isError ? " (API unreachable)" : ""}.
+            No queue snapshot yet. One is computed at startup and after every ingest{queue.isError ? " (API unreachable)" : ""}.
           </div>
         )}
         {fallbackRanker && (
-          <div className="banner banner-error">Fallback ranker (MCDA) in use — every item needs manual review.</div>
+          <div className="banner banner-error">
+            <strong>Fallback ranker in use.</strong> The learned ranker is unavailable, so every item needs a manual review.
+          </div>
         )}
         <main className={apiDown ? "stale-view" : ""}>
           {tab === "/" && <QueuePage live={live} selectedDma={selectedDma} />}
@@ -117,7 +141,7 @@ export default function App() {
           {tab === "/cases" && <CasesPage key={role} path={loc.path} query={loc.query} items={live?.items ?? []} />}
           {tab === "/data" && <DataPage />}
           {tab === "/admin" && <AdminPage status={status.data} />}
-          <p className="footnote muted small">
+          <p className="footnote">
             Decision support only. The system never dispatches crews, changes billing or controls valves. Every
             assignment is a human decision.
           </p>

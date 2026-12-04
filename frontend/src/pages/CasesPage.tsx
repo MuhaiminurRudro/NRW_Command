@@ -31,7 +31,7 @@ function caseLink(id: string) {
 /** Download link for the audit export (CSV or JSON, all cases or one). */
 function ExportLink({ format, caseId }: { format: "csv" | "json"; caseId?: string }) {
   return (
-    <a className="btn small" href={api.auditExportUrl(format, caseId)} download>
+    <a className="btn small btn-ghost" href={api.auditExportUrl(format, caseId)} download>
       Export audit {format.toUpperCase()}
     </a>
   );
@@ -50,9 +50,10 @@ function CaseList({ status }: { status: string | null }) {
   return (
     <>
       <div className="page-head">
-        <h2>
-          Cases <span className="muted small">({cases.data?.count ?? "…"} shown)</span>
-        </h2>
+        <div>
+          <h2>Cases</h2>
+          <div className="sub">{cases.data?.count ?? "…"} shown · every assignment is a human decision, recorded in the audit trail.</div>
+        </div>
         <div className="head-actions">
           <ExportLink format="csv" />
           <ExportLink format="json" />
@@ -76,43 +77,57 @@ function CaseList({ status }: { status: string | null }) {
       {cases.isError && <p className="error-text">Cases unavailable: {(cases.error as Error).message}</p>}
       {cases.data && cases.data.cases.length === 0 && <p className="empty">No cases{status ? ` with status “${status.replace("_", " ")}”` : ""}.</p>}
       {cases.data && cases.data.cases.length > 0 && (
-        <table className="grid cases">
-          <thead>
-            <tr>
-              <th>Case</th>
-              <th>DMA</th>
-              <th>Status</th>
-              <th>Owner</th>
-              <th>Assignee</th>
-              <th>Next step</th>
-              <th>Priority at open</th>
-              <th>Work orders</th>
-              <th>Opened (Dhaka)</th>
-              <th>Updated (Dhaka)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {cases.data.cases.map((c) => (
-              <tr key={c.case_id} className="clickable" onClick={() => navigate(`/cases/${c.case_id}`)}>
-                <td>{caseLink(c.case_id)}</td>
-                <td>{c.dma_id}</td>
-                <td>
-                  <span className={`case-status cs-${c.status}`}>{c.status.replace("_", " ")}</span>
-                  {c.review_required_at_open && <span className="badge review inline small-badge">review</span>}
-                </td>
-                <td>{c.owner ?? <span className="muted">unassigned</span>}</td>
-                <td>{c.assignee ?? <span className="muted">—</span>}</td>
-                <td>{c.next_step ? ACTION_LABEL[c.next_step] : <span className="muted">—</span>}</td>
-                <td>{c.priority_at_open?.toFixed(1) ?? "—"}</td>
-                <td>{c.linked_wo_ids.join(", ") || <span className="muted">—</span>}</td>
-                <td>{dhaka(c.opened_at)}</td>
-                <td>{dhaka(c.updated_at)}</td>
+        <div className="panel panel-flush">
+          <table className="grid cases">
+            <thead>
+              <tr>
+                <th>Case</th>
+                <th>Area</th>
+                <th>Status</th>
+                <th>Assigned to</th>
+                <th>Next step</th>
+                <th>Updated (Dhaka)</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {cases.data.cases.map((c) => (
+                <tr key={c.case_id} className="clickable" onClick={() => navigate(`/cases/${c.case_id}`)}>
+                  <td>{caseLink(c.case_id)}</td>
+                  <td>{c.dma_id}</td>
+                  <td>
+                    <span className={`case-status cs-${c.status}`}>{c.status.replace("_", " ")}</span>
+                    {c.review_required_at_open && <span className="badge review small-badge">review</span>}
+                  </td>
+                  <td>{c.assignee ?? <span className="muted">{c.owner ? `owner ${c.owner}` : "unassigned"}</span>}</td>
+                  <td>{c.next_step ? ACTION_LABEL[c.next_step] : <span className="muted">—</span>}</td>
+                  <td className="muted">{dhaka(c.updated_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
+  );
+}
+
+const FLOW: CaseStatus[] = ["new", "assigned", "acknowledged", "in_progress", "resolved", "closed"];
+
+/** Where the case is in its life: new → assigned → acknowledged → in progress → resolved → closed. */
+function Stepper({ status }: { status: CaseStatus }) {
+  const at = status === "escalated" ? 1 : FLOW.indexOf(status);
+  return (
+    <ol className="stepper" aria-label="Case progress">
+      {FLOW.map((s, i) => {
+        const cls = i < at || (status === "closed" && i === at) ? "done" : i === at ? "current" : "";
+        return (
+          <li key={s} className={`${cls} ${status === "escalated" && i === at ? "alert" : ""}`} aria-current={i === at ? "step" : undefined}>
+            <span className="num">{i < at || (status === "closed" && i === at) ? "✓" : i + 1}</span>
+            {status === "escalated" && i === at ? "Escalated" : s.replace("_", " ").replace(/^./, (c) => c.toUpperCase())}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -138,20 +153,14 @@ function CaseDetailView({ caseId, items }: { caseId: string; items: QueueItem[] 
       {q.isError && <p className="error-text">Case unavailable: {(q.error as Error).message}</p>}
       {q.isLoading && <p className="muted">Loading…</p>}
       {c && (
-        <div className="case-detail">
-          <section className="panel">
-            <div className="page-head">
+        <>
+          <div className="page-head case-page-head">
+            <div className="case-head">
               <h2>
                 {c.case_id} <span className={`case-status cs-${c.status}`}>{c.status.replace("_", " ")}</span>
               </h2>
-              <div className="head-actions">
-                <ExportLink format="csv" caseId={c.case_id} />
-                <ExportLink format="json" caseId={c.case_id} />
-              </div>
-            </div>
-            <dl className="facts">
-              <dt>DMA</dt>
-              <dd>
+              <span className="sub">
+                {item ? item.dma_name : c.dma_id} ·{" "}
                 <a
                   href={`/?dma=${c.dma_id}`}
                   onClick={(e) => {
@@ -161,68 +170,84 @@ function CaseDetailView({ caseId, items }: { caseId: string; items: QueueItem[] 
                 >
                   {c.dma_id}
                 </a>
-                {item ? (
-                  <span className="muted small">
-                    {" "}
-                    now rank #{item.rank}, priority {item.priority_score.toFixed(1)}, {item.confidence.band} confidence
-                    {item.review_required ? ", REVIEW REQUIRED" : ""}
-                  </span>
-                ) : (
-                  <span className="muted small"> not in the current queue</span>
+              </span>
+            </div>
+            <div className="head-actions">
+              <ExportLink format="csv" caseId={c.case_id} />
+              <ExportLink format="json" caseId={c.case_id} />
+            </div>
+          </div>
+          <Stepper status={c.status} />
+
+          <div className="case-detail">
+            <div>
+              <section className="panel">
+                <h3>What happens next</h3>
+                <CaseActions detail={c} item={item} />
+              </section>
+              <section className="panel">
+                <h3>Audit timeline ({c.audit.length})</h3>
+                <ol className="timeline">
+                  {c.audit.map((a) => (
+                    <TimelineRow key={a.id} a={a} />
+                  ))}
+                </ol>
+              </section>
+            </div>
+
+            <section className="panel">
+              <h3>Details</h3>
+              <dl className="facts">
+                <dt>Area now</dt>
+                <dd>
+                  {item ? (
+                    <>
+                      rank #{item.rank} · {item.confidence.band} confidence
+                      {item.review_required ? " · needs review" : ""}
+                    </>
+                  ) : (
+                    <span className="muted">not in the current queue</span>
+                  )}
+                </dd>
+                <dt>Owner</dt>
+                <dd>{c.owner ? `${c.owner} (${c.owner_role})` : <span className="muted">unassigned</span>}</dd>
+                <dt>Assignee</dt>
+                <dd>{c.assignee ?? <span className="muted">—</span>}</dd>
+                <dt>Next step</dt>
+                <dd>{c.next_step ? ACTION_LABEL[c.next_step] : "—"}</dd>
+                {item?.next_step.crew_recommendation && (
+                  <>
+                    <dt>Suggested crew</dt>
+                    <dd>{item.next_step.crew_recommendation}</dd>
+                  </>
                 )}
-              </dd>
-              <dt>Owner</dt>
-              <dd>{c.owner ? `${c.owner} (${c.owner_role})` : <span className="muted">unassigned</span>}</dd>
-              <dt>Assignee</dt>
-              <dd>{c.assignee ?? <span className="muted">—</span>}</dd>
-              <dt>Next step</dt>
-              <dd>{c.next_step ? ACTION_LABEL[c.next_step] : "—"}</dd>
-              {item?.next_step.crew_recommendation && (
-                <>
-                  <dt>Recommended crew</dt>
-                  <dd>{item.next_step.crew_recommendation}</dd>
-                </>
-              )}
-              <dt>Priority at open</dt>
-              <dd>
-                {c.priority_at_open?.toFixed(1) ?? "—"}
-                {c.review_required_at_open ? " (review required at open)" : ""}
-              </dd>
-              <dt>Work orders</dt>
-              <dd>{c.linked_wo_ids.join(", ") || "—"}</dd>
-              <dt>Reports</dt>
-              <dd>{c.linked_report_ids.length ? `${c.linked_report_ids.length} linked` : "—"}</dd>
-              {c.resolution_code && (
-                <>
-                  <dt>Resolution</dt>
-                  <dd>{c.resolution_code}</dd>
-                </>
-              )}
-              <dt>Opened</dt>
-              <dd>{dhaka(c.opened_at)} Dhaka</dd>
-              {c.closed_at && (
-                <>
-                  <dt>Closed</dt>
-                  <dd>{dhaka(c.closed_at)} Dhaka</dd>
-                </>
-              )}
-            </dl>
-          </section>
-
-          <section className="panel">
-            <h3>Actions</h3>
-            <CaseActions detail={c} item={item} />
-          </section>
-
-          <section className="panel">
-            <h3>Audit timeline ({c.audit.length})</h3>
-            <ol className="timeline">
-              {c.audit.map((a) => (
-                <TimelineRow key={a.id} a={a} />
-              ))}
-            </ol>
-          </section>
-        </div>
+                <dt>Priority at open</dt>
+                <dd>
+                  {c.priority_at_open?.toFixed(1) ?? "—"}
+                  {c.review_required_at_open ? " (review required at open)" : ""}
+                </dd>
+                <dt>Work orders</dt>
+                <dd>{c.linked_wo_ids.join(", ") || "—"}</dd>
+                <dt>Reports</dt>
+                <dd>{c.linked_report_ids.length ? `${c.linked_report_ids.length} linked` : "—"}</dd>
+                {c.resolution_code && (
+                  <>
+                    <dt>Resolution</dt>
+                    <dd>{c.resolution_code}</dd>
+                  </>
+                )}
+                <dt>Opened</dt>
+                <dd>{dhaka(c.opened_at)} Dhaka</dd>
+                {c.closed_at && (
+                  <>
+                    <dt>Closed</dt>
+                    <dd>{dhaka(c.closed_at)} Dhaka</dd>
+                  </>
+                )}
+              </dl>
+            </section>
+          </div>
+        </>
       )}
     </>
   );

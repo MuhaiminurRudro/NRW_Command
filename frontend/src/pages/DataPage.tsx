@@ -52,7 +52,15 @@ export function DataPage() {
 
   return (
     <>
-      <h2>Data &amp; scenarios</h2>
+      <div className="page-head">
+        <div>
+          <h2>Data &amp; scenarios</h2>
+          <div className="sub">Replay a scenario or upload a file. Every row is validated; bad rows are rejected with a reason.</div>
+        </div>
+        <button className="btn btn-warn-outline" disabled={busy} onClick={() => setConfirmReset(true)}>
+          Reset to baseline
+        </button>
+      </div>
       {notice && (
         <div className={notice.ok ? "notice-ok" : "error-text"} role="status">
           {notice.text}
@@ -60,38 +68,32 @@ export function DataPage() {
       )}
 
       {readOnly && <p className="error-text">{READ_ONLY_HINT}</p>}
-      <section className="panel">
-        <div className="page-head">
-          <h3>Scenario replay</h3>
-          <button className="btn btn-warn-outline" disabled={busy} onClick={() => setConfirmReset(true)}>
-            Reset to baseline
-          </button>
-        </div>
-        <p className="muted small">
-          Each scenario ingests its files through the same validation path as an upload, moves the simulated clock and
-          recomputes the queue. Replaying twice is safe (rows are idempotent).
-        </p>
+      <section className="panel panel-flush">
         <table className="grid scenarios">
           <thead>
             <tr>
               <th>Scenario</th>
-              <th>What it should show</th>
-              <th>Clock</th>
-              <th>Files</th>
+              <th>Clock moves to</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {scenarios.data?.map((s) => (
-              <tr key={s.id} className={s.applied ? "applied" : ""}>
+              <tr key={s.id} className={s.applied ? "applied" : ""} title={`Files: ${s.files.join(", ")}`}>
                 <td>
-                  <strong>{s.id.toUpperCase()}</strong> {s.title}
-                  {s.applied && <span className="case-status cs-closed applied-chip">applied</span>}
+                  <div style={{ display: "flex", alignItems: "flex-start" }}>
+                    <span className="letter">{s.id === "holdout" ? "H" : s.id.toUpperCase()}</span>
+                    <div>
+                      <div className="cell-title">
+                        {s.title}
+                        {s.applied && <span className="case-status cs-closed applied-chip">applied</span>}
+                      </div>
+                      <div className="cell-sub">{s.expected}</div>
+                    </div>
+                  </div>
                 </td>
-                <td className="small">{s.expected}</td>
-                <td className="small">{s.clock ? `${dhaka(s.clock)} Dhaka` : "—"}</td>
-                <td className="small muted">{s.files.join(", ")}</td>
-                <td>
+                <td className="muted nowrap">{s.clock ? `${dhaka(s.clock)} Dhaka` : "—"}</td>
+                <td style={{ textAlign: "right" }}>
                   <button className="btn" disabled={busy} onClick={() => replay.mutate(s.id)} aria-label={`Replay scenario ${s.id}`}>
                     {replay.isPending && replay.variables === s.id ? "Replaying…" : s.applied ? "Replay again" : "Replay"}
                   </button>
@@ -250,7 +252,7 @@ function Upload({ kinds, onDone }: { kinds: { tabular: string[]; document: strin
           {upload.isPending ? "Uploading…" : "Upload"}
         </button>
       </form>
-      <p className="muted small">Max 5 MB. Rows are validated one by one; bad rows are rejected with a reason, good rows are kept.</p>
+      <p className="muted small" style={{ margin: "10px 0 0" }}>CSV or JSON, max 5 MB. Good rows are kept even when others are rejected.</p>
     </section>
   );
 }

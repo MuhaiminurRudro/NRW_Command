@@ -37,7 +37,7 @@ const setRole = async (role) => {
 const openCaseInUi = async (caseId) => {
   await tab("Cases");
   await page.locator("table.cases a", { hasText: caseId }).click();
-  await page.locator(".case-detail h2", { hasText: caseId }).waitFor();
+  await page.locator(".case-head h2", { hasText: caseId }).waitFor();
 };
 const actBtn = (name) => page.locator(".action-buttons").getByRole("button", { name, exact: true });
 const buttons = async (scope) =>
@@ -62,14 +62,23 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector("table.queue tbody tr");
   const navLinks = await page.getByRole("navigation", { name: "Sections" }).getByRole("link").allInnerTexts();
-  check("5 nav tabs", JSON.stringify(navLinks) === JSON.stringify(["Queue", "Map", "Cases", "Data & scenarios", "Admin"]), JSON.stringify(navLinks));
+  check("5 nav tabs", JSON.stringify(navLinks) === JSON.stringify(["Queue", "Map", "Cases", "Data", "Admin"]), JSON.stringify(navLinks));
   const clock = await text(".clock");
-  check("clock shows Dhaka and UTC", /Dhaka/.test(clock) && /2025-12-01 18:30Z/.test(clock), clock);
-  check("ingest pill ok", (await text(".system-bar .pill[title='Global ingest status']")) === "Ingest: ok");
+  check("top bar clock in Dhaka", /AS OF\s*2025-12-02 00:30 Dhaka/i.test(clock), clock);
+  check("one health indicator: 'All systems normal'", /All systems normal/.test(await text(".health-btn")));
+  check("details hidden until asked", !(await page.locator("#health-panel").isVisible()));
+  await page.locator(".health-btn").click();
+  await page.locator("#health-panel").waitFor({ state: "visible" });
+  const panel = await text("#health-panel");
+  check("status panel: clock in Dhaka and UTC", /Dhaka/.test(panel) && /2025-12-01 18:30Z/.test(panel), panel.slice(0, 120));
+  check("status panel: ingest ok", (await text("#health-panel .pill[class*='ingest-']")) === "ok");
   check("4 role pills green", (await count(".roles .pill.role-ok")) === 4);
+  check("roles named in plain words with R-codes", /Flow anomalies\s*R1/.test(panel) && /Pressure & work orders\s*R2/.test(panel), panel);
   const versions = await text(".versions");
   check("ranker + policy shown", /learned-hgb-1\.0/.test(versions) && /fusion-1\.0\.0/.test(versions), versions);
   check("no fallback ranker pill", (await count(".pill.ranker-fallback")) === 0);
+  await page.keyboard.press("Escape");
+  check("Esc closes the status panel", !(await page.locator("#health-panel").isVisible()));
   const roleOpts = await page.locator(".role-switch option").allInnerTexts();
   check("role switcher: 3 roles", roleOpts.length === 3, JSON.stringify(roleOpts));
   check("no horizontal scroll at 1366x768 (queue)", await noHScroll());
@@ -78,18 +87,21 @@ try {
   // ------------------------------------------------------------------ 2. queue
   section("2. Ranked queue (6.2)");
   const q0 = await queueApi();
+  const gul0 = q0.items.find((i) => i.dma_id === "DMA-GUL-014");
   check("8 rows", (await count("table.queue tbody tr")) === 8);
   const heads = await page.locator("table.queue th").allInnerTexts();
-  check("columns", JSON.stringify(heads) === JSON.stringify(["#", "DMA", "Pattern", "Ranking factors", "Confidence", "Data age", "Next safe step", "Case"]), JSON.stringify(heads));
+  check("5 columns, plain names", JSON.stringify(heads) === JSON.stringify(["Rank", "Area", "What we see", "Confidence", "Next safe step"]), JSON.stringify(heads));
+  check("area names shown", (await page.locator("table.queue .dma-name").first().innerText()) === q0.items[0].dma_name);
   const uiOrder = await page.locator("table.queue .dma-id").allInnerTexts();
   check("row order = API rank order", JSON.stringify(uiOrder) === JSON.stringify(q0.items.map((i) => i.dma_id)));
   check("factor bars in every row", (await count("table.queue .factor-bar")) === 8);
   check("confidence badge in every row", (await count("table.queue td .badge[class*='band-']")) === 8);
   check("pattern chips shown", (await count("table.queue .chip")) >= 8);
-  check("legend shown", /R1 Temporal/.test(await text(".legend")));
-  check("data-age dots", (await count("table.queue .age")) === 16);
-  const gulNext = await page.locator("table.queue tr", { hasText: "DMA-GUL-014" }).locator("td").nth(6).innerText();
-  check("GUL next step: acoustic survey, recommend CREW-N1", /Acoustic survey[\s\S]*Recommend CREW-N1/.test(gulNext), gulNext);
+  check("legend shown", /Flow anomalies/.test(await text(".legend")) && /Citizen reports/.test(await text(".legend")));
+  check("healthy baseline: no data warnings in rows", (await count("table.queue .age")) === 0);
+  check("summary: act now / need review / data issues", /act now/.test(await text(".summary")) && /need review/.test(await text(".summary")));
+  const gulNext = await page.locator("table.queue tr", { hasText: "DMA-GUL-014" }).locator("td").nth(4).innerText();
+  check("GUL next step: acoustic survey, suggested crew CREW-N1, case", /Acoustic survey[\s\S]*Suggested crew CREW-N1[\s\S]*CASE-/.test(gulNext), gulNext);
 
   // ------------------------------------------------------------------ 3. drawer
   section("3. Evidence drawer (6.3)");
@@ -97,7 +109,9 @@ try {
   await page.waitForSelector(".drawer");
   check("URL carries ?dma=", new URL(page.url()).searchParams.get("dma") === "DMA-GUL-014", page.url());
   check("row highlighted", (await count("table.queue tr.row-selected")) === 1);
-  check("drawer title", /#2 DMA-GUL-014/.test(await text(".drawer-title")), await text(".drawer-title"));
+  check("drawer title", /Rank #2 · DMA-GUL-014/.test(await text(".drawer-kicker")) && (await text(".drawer-title")) === gul0.dma_name, await text(".drawer-head"));
+  check("drawer tabs: Summary, Evidence, Context", JSON.stringify(await page.locator(".drawer-tabs button").allInnerTexts()) === JSON.stringify(["Summary", "Evidence", "Context"]));
+  check("summary first: next safe step", /Next safe step[\s\S]*Acoustic survey/.test(await text(".drawer-body")));
   await page.locator(".card-text").filter({ hasText: "PRIORITY CASE" }).waitFor();
   const en = await text(".card-text");
   check("EN card (§7.6)", /PRIORITY CASE: DMA-GUL-014/.test(en) && /Evidence:/.test(en));
@@ -108,6 +122,12 @@ try {
   await page.getByRole("tab", { name: "Banglish" }).click();
   const bl = await text(".card-text");
   check("Banglish alert (Latin script)", /[a-z]{4,}/i.test(bl) && !/[ঀ-৿]/.test(bl) && bl !== en, bl.slice(0, 60));
+  check("case line links the case", /^CASE-\d+$/.test(await text(".case-line a")));
+  const summaryText = await text(".drawer-body");
+  check("humans decide section", gul0.human_decides.length === 0 || /Humans decide/i.test(summaryText));
+  check("why it ranks: role contributions", /Why it ranks #2/.test(summaryText) && /Flow anomalies/.test(summaryText) && /Priority score\s*103/.test(summaryText), summaryText.slice(0, 200));
+  check("data freshness listed", /Data freshness[\s\S]*pressure[\s\S]*metrics/.test(summaryText));
+  await page.getByRole("tab", { name: "Evidence" }).click();
   await page.locator(".spark svg").nth(1).waitFor();
   check("2 sparklines", (await count(".spark svg")) === 2);
   check("baseline band + median drawn", (await count(".spark-band")) === 2 && (await count(".spark-median")) === 2);
@@ -119,19 +139,21 @@ try {
   const evIds = await page.locator("ul.evidence code").allInnerTexts();
   check("evidence IDs = API evidence", JSON.stringify(evIds) === JSON.stringify(gul.evidence.map((e) => e.id)));
   check("evidence has source timestamps", /observed .* Dhaka/.test(await text("ul.evidence")));
-  const drawerText = await text(".drawer-body");
+  const evidenceText = await text(".drawer-body");
   check("alternatives considered with bars", (await count("ul.alts li")) === gul.alternatives_considered.length && (await count(".alt-bar span")) > 0);
-  check("humans decide section", gul.human_decides.length === 0 || /Humans decide/.test(drawerText));
-  check("caveats section", gul.caveats.length === 0 || /Caveats/.test(drawerText));
-  check("context: WO-8831, pressure feed, reports", /WO-8831/.test(drawerText) && /Pressure feed/.test(drawerText) && /Citizen reports/.test(drawerText));
-  check("case line links the case", /^CASE-\d+$/.test(await text(".case-line a")));
+  check("no raw codes in alternatives", !/_/.test(await text("ul.alts")));
+  check("caveats section", gul.caveats.length === 0 || /Caveats/.test(evidenceText));
+  await page.getByRole("tab", { name: "Context" }).click();
+  await page.locator(".drawer-body", { hasText: "Work orders" }).waitFor();
+  const contextText = await text(".drawer-body");
+  check("context: WO-8831, pressure feed, reports", /WO-8831/.test(contextText) && /Pressure feed/.test(contextText) && /Citizen reports/.test(contextText));
   await shot("02_drawer");
   await page.keyboard.press("Escape");
   await page.waitForSelector(".drawer", { state: "detached" });
   check("Esc closes drawer and clears ?dma=", !new URL(page.url()).searchParams.has("dma"));
   await page.goto(`${BASE}/?dma=DMA-DHN-003`, { waitUntil: "networkidle" });
   await page.waitForSelector(".drawer");
-  check("deep link /?dma= opens the drawer", /DMA-DHN-003/.test(await text(".drawer-title")));
+  check("deep link /?dma= opens the drawer", /DMA-DHN-003/.test(await text(".drawer-head")));
   await page.locator("button.close").click();
   await page.locator("table.queue tr", { hasText: "DMA-MDP-007" }).click();
   await page.waitForSelector(".drawer");
@@ -160,7 +182,8 @@ try {
   await shot("03_cases");
   await openCaseInUi(GUL);
   check("URL /cases/:id", new URL(page.url()).pathname === `/cases/${GUL}`);
-  check("detail: owner unassigned, DMA rank shown", /unassigned/.test(await text("dl.facts")) && /now rank #2/.test(await text("dl.facts")));
+  check("detail: owner unassigned, DMA rank shown", /unassigned/.test(await text("dl.facts")) && /rank #2/.test(await text("dl.facts")));
+  check("stepper: New is the current step", /New/.test(await text(".stepper li.current")) && (await count(".stepper li")) === 6);
   let d = await caseApi(GUL, "coordinator");
   let btns = await buttons(".action-buttons");
   check("coordinator buttons = allowed_actions", btns.length === d.allowed_actions.length && btns.includes("Assign crew"), JSON.stringify(btns));
@@ -180,7 +203,8 @@ try {
   d = await caseApi(GUL);
   check("API: assigned, owner Coordinator-A, CREW-N1, no override", d.status === "assigned" && d.owner === "Coordinator-A" && d.assignee === "CREW-N1" && d.audit.at(-1).override === false);
   await waitFor(async () => /Assign crew/.test(await text("ol.timeline")) && /Night acoustic survey from the UI/.test(await text("ol.timeline")), "timeline shows the assign with note");
-  await waitFor(async () => /assigned/i.test(await text(".case-detail h2")), "status chip -> assigned");
+  await waitFor(async () => /assigned/i.test(await text(".case-head h2")), "status chip -> assigned");
+  await waitFor(async () => /Assigned/.test(await text(".stepper li.current")) && (await count(".stepper li.done")) === 1, "stepper moves to Assigned");
 
   // ------------------------------------------------------------------ 5. crew lead lifecycle by clicks
   section("5. Role switch: crew lead acknowledges, starts, resolves; coordinator closes");
@@ -212,13 +236,14 @@ try {
   await page.locator(".action-form button[type=submit]").click();
   await notice(/case is now closed/, "close via UI");
   check("closed case: no buttons for coordinator", /No actions for your role/.test(await text(".case-detail")) || (await count(".action-buttons button")) === 0);
+  await waitFor(async () => (await count(".stepper li.done")) === 6, "stepper: all 6 steps done after close");
   const tl = await page.locator("ol.timeline li").count();
   check("timeline: open, assign, acknowledge, start, resolve, close", tl === 6, `got ${tl}`);
   await shot("04_case_detail");
 
   // ------------------------------------------------------------------ 6. scenario B via Data page, override dialog
   section("6. Data page: replay B by click; DHN REVIEW REQUIRED -> confirmation dialog (6.6, 6.8)");
-  await tab("Data & scenarios");
+  await tab("Data");
   await page.waitForSelector("table.scenarios tbody tr");
   check("scenarios A-E + holdout listed", (await count("table.scenarios tbody tr")) === 6);
   await page.getByRole("button", { name: "Replay scenario b" }).click();
@@ -296,7 +321,7 @@ try {
 
   // ------------------------------------------------------------------ 9. scenario C + upload + rejections
   section("9. Scenario C, file upload with rejections (6.6) and stale styling (6.8)");
-  await tab("Data & scenarios");
+  await tab("Data");
   await page.getByRole("button", { name: "Replay scenario c" }).click();
   await notice(/Scenario C replayed/, "replay C via UI");
   check("upload disabled until kind + file", await page.getByRole("button", { name: "Upload", exact: true }).isDisabled());
@@ -316,9 +341,11 @@ try {
   const nDeg = await degradedRows.count();
   check("scenario C: some rows hatched (stale)", nDeg >= 1, `${nDeg}`);
   let highOnStale = 0;
-  for (let i = 0; i < nDeg; i++) if (/HIGH/.test(await degradedRows.nth(i).locator("td").nth(4).innerText())) highOnStale++;
+  for (let i = 0; i < nDeg; i++) highOnStale += await degradedRows.nth(i).locator(".badge.band-high").count();
   check("never HIGH on a stale row", highOnStale === 0, `${highOnStale}`);
-  check("stale pressure age shown", (await count("table.queue .age-warn, table.queue .age-bad")) >= 1);
+  check("stale pressure age shown", (await count("table.queue .age-warn, table.queue .age-bad")) >= 1 && /pressure (stale|offline)/.test(await text("table.queue")));
+  check("summary counts data issues", /[1-9]\d*\s*with data issues/.test(await text(".summary")), await text(".summary"));
+  check("health indicator shows the degraded role", /R2 degraded/.test(await text(".health-btn")), await text(".health-btn"));
   await shot("07_queue_stale");
 
   // ------------------------------------------------------------------ 10. admin faults
@@ -330,15 +357,17 @@ try {
   await notice(/Faults now: hydraulic/, "hydraulic down -> notice");
   await waitFor(async () => (await count(".roles .pill.role-down")) === 1, "R2 pill turns red");
   await tab("Queue");
-  await waitFor(async () => (await count("table.queue .seg-down")) === 8, "every factor bar: 'R2 unavailable'");
-  check("text 'R2 unavailable'", /R2 unavailable/.test(await text("table.queue .seg-down")));
+  await waitFor(async () => (await count("table.queue .seg-down")) === 8, "every factor bar has no R2 segment");
+  await waitFor(async () => (await page.locator("table.queue .age-bad", { hasText: /R2 unavailable|pressure offline/ }).count()) === 8, "every row: 'R2 unavailable' (or pressure offline) under Confidence");
+  check("health indicator: R2 unavailable", /R2 unavailable/.test(await text(".health-btn")), await text(".health-btn"));
   check("F7 in API rules", (await queueApi()).items.every((i) => i.rules_fired.includes("F7")));
   await shot("08_r2_down");
   await tab("Admin");
   await page.selectOption("select[aria-label='Fault ranker']", "down");
   await notice(/Faults now: hydraulic, ranker|Faults now: ranker, hydraulic/, "ranker down -> notice");
   await waitFor(async () => (await count(".pill.ranker-fallback")) === 1, "ranker pill: Fallback ranker — manual review");
-  check("fallback banner", /Fallback ranker \(MCDA\) in use/.test(await text("body")));
+  check("fallback banner", /Fallback ranker in use/.test(await text("body")));
+  check("health indicator leads with the fallback ranker", /Fallback ranker — manual review/.test(await text(".health-btn")));
   await tab("Queue");
   await waitFor(async () => (await count("table.queue .badge.review")) === 8, "every row REVIEW REQUIRED");
   check("no HIGH under fallback", !(await page.locator("table.queue td .badge[class*='band-high']").count()));
@@ -361,7 +390,7 @@ try {
   check("8 DMA polygons", (await count("path.dma-poly")) === 8);
   const dashed = await page.$$eval("path.dma-poly", (ps) => ps.filter((p) => p.getAttribute("stroke-dasharray")).length);
   check("approximate polygons dashed", dashed === m.dmas.filter((x) => x.approximate).length && dashed === 6, `${dashed}`);
-  check("legend explains dashes", /approximate boundary \(6 of 8 DMAs/.test(await text(".map-legend")));
+  check("legend explains dashes", /approximate boundary \(6 of 8\)/.test(await text(".map-legend")));
   const fills = await page.$$eval("path.dma-poly", (ps) => new Set(ps.map((p) => p.getAttribute("fill"))).size);
   check("polygons coloured by priority (>1 colour)", fills > 1, `${fills}`);
   const circles = await page.$$eval(".leaflet-overlay-pane path", (ps) => ps.length);
@@ -373,7 +402,7 @@ try {
   await shot("11_map");
   await page.locator("path.dma-DMA-GUL-014").click({ force: true });
   await page.waitForSelector(".drawer");
-  check("click polygon -> drawer for that DMA", /DMA-GUL-014/.test(await text(".drawer-title")) && new URL(page.url()).pathname === "/map");
+  check("click polygon -> drawer for that DMA", /DMA-GUL-014/.test(await text(".drawer-head")) && new URL(page.url()).pathname === "/map");
   await page.keyboard.press("Escape");
   await page.uncheck("text=critical sites");
   check("toggle hides site circles", (await page.$$eval(".leaflet-overlay-pane path", (ps) => ps.length)) === circles - m.sites.length);
@@ -405,6 +434,7 @@ try {
   await page.locator(".banner-error", { hasText: "API unreachable" }).waitFor({ timeout: 20000 });
   check("banner while API is down", true);
   check("role pills grey", (await count(".roles .pill.role-not_loaded")) === 4);
+  check("health indicator: Server unreachable", /Server unreachable/.test(await text(".health-btn")));
   compose("start api");
   await waitReady(page);
   await page.locator(".banner-error", { hasText: "API unreachable" }).waitFor({ state: "detached", timeout: 20000 });

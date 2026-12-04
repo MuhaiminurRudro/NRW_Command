@@ -116,6 +116,7 @@ try {
   await tab("Queue");
   await page.locator("table.queue tr", { hasText: "DMA-GUL-014" }).click();
   await page.waitForSelector(".drawer");
+  await page.getByRole("tab", { name: "Evidence" }).click(); // rules live on the Evidence tab
   await waitFor(async () => /F7/.test(await text(".drawer-body")) && /Role unavailable/.test(await text(".drawer-body")), "drawer explains F7");
   await shot("03_breaker_open");
   await page.keyboard.press("Escape");
@@ -137,7 +138,8 @@ try {
   let s = await status();
   check("ranker timed out -> fallback ranker", s.ranker === "fallback-mcda-1.0" && s.breakers.ranker.last_error === "timeout", JSON.stringify(s.breakers.ranker));
   await waitFor(async () => (await count(".pill.ranker-fallback")) === 1, "UI: 'Fallback ranker — manual review' pill");
-  check("fallback banner", /Fallback ranker \(MCDA\) in use/.test(await text("body")));
+  check("fallback banner", /Fallback ranker in use\.\s+The learned ranker is unavailable, so every item needs a manual review/.test(await text("body")));
+  check("health indicator leads with the fallback", /Fallback ranker/.test(await text(".health-btn")));
   await setMode("ranker", "");
   await waitFor(async () => (await status()).ranker === "learned-hgb-1.0", "learned ranker back (1 failure < threshold)");
   await setMode("impact", "slow");
@@ -152,7 +154,7 @@ try {
   await page.waitForSelector("table.cases tbody tr");
   const caseId = (await page.locator("table.cases tbody tr a").first().innerText()).trim();
   await page.locator("table.cases a", { hasText: caseId }).click();
-  await page.locator(".case-detail h2").waitFor();
+  await page.locator(".case-head h2").waitFor();
   await page.goto(`${BASE}/data`, { waitUntil: "networkidle" }); // cache the Data page responses
   await page.waitForSelector("table.scenarios tbody tr");
   await tab("Admin");
@@ -160,8 +162,9 @@ try {
   await notice(/Database fault ON/, "db fault switched on from the UI");
   await waitFor(async () => (await count(".banner-readonly")) === 1, "read-only banner within one refresh", 12000);
   const banner = await text(".banner-readonly");
-  check("banner: cached at HH:MM Dhaka, changes disabled", /Read-only — database unavailable\. Showing data cached at .* Dhaka/.test(banner) && /disabled/.test(banner), banner);
-  check("DB read-only pill", /DB read-only/.test(await text(".system-bar")));
+  check("banner: cached at HH:MM Dhaka, changes paused", /Read-only — database unavailable\.\s+Showing data cached at .* Dhaka/.test(banner) && /paused/.test(banner), banner);
+  check("DB read-only pill in the health panel", /DB read-only/.test(await page.locator("#health-panel").textContent()));
+  check("health indicator says Database read-only", /Database read-only/.test(await text(".health-btn")));
   check("Admin: db row says read-only; role switches disabled", /read-only/.test(await page.locator("table.faults-table tr", { hasText: "Database" }).innerText())
     && (await page.locator("select[aria-label='Fault hydraulic']").isDisabled()));
   await shot("04_readonly_admin");
@@ -173,7 +176,7 @@ try {
   await waitFor(async () => /Read-only: the database is unavailable/.test(await text(".case-detail")) && (await count(".action-buttons button")) === 0,
     "case page: no action buttons, read-only hint");
   await shot("05_readonly_case");
-  await tab("Data & scenarios");
+  await tab("Data");
   await page.waitForSelector("table.scenarios tbody tr");
   check("Data page: replay and reset disabled", await page.getByRole("button", { name: "Replay scenario b" }).isDisabled()
     && await page.getByRole("button", { name: "Reset to baseline" }).isDisabled());

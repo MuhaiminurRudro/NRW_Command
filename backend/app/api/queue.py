@@ -1,13 +1,14 @@
 """Ranked queue. Served from the latest snapshot only, so it stays fast under load (plan §4)."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.cases.service import case_refs
 from app.clock import get_as_of
 from app.contracts import QueueResponse
 from app.db import get_session
+from app.readcache import get_or_build
 from app.snapshots import latest_snapshot
 from app.state import GLOBAL_INGEST_STATUS, get_value
 from app.timeutil import iso_z
@@ -17,7 +18,13 @@ router = APIRouter(prefix="/api", tags=["queue"])
 
 
 @router.get("/queue", response_model=QueueResponse)
-def get_queue(session: Session = Depends(get_session)) -> QueueResponse:
+def get_queue(session: Session = Depends(get_session)) -> Response:
+    """Built once per data change (any committed write invalidates it), then served as cached bytes."""
+    body = get_or_build("queue", lambda: _build_queue(session).model_dump_json().encode(), "queue", session)
+    return Response(content=body, media_type="application/json")
+
+
+def _build_queue(session: Session) -> QueueResponse:
     snap = latest_snapshot(session)
     if snap is None:
         return QueueResponse(

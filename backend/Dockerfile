@@ -5,6 +5,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# One BLAS/OpenMP thread per call. The API serves requests concurrently from a thread pool; numpy's default
+# (one BLAS thread per CPU for every caller) oversubscribes the CPU under load (Phase 8 load test).
+# Parallelism comes from concurrent requests, not from BLAS.
+ENV OPENBLAS_NUM_THREADS=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1
+
 WORKDIR /app
 
 COPY requirements.txt requirements-dev.txt ./

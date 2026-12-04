@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> new: fusion opens case (no owner)
+  new --> assigned: coordinator assigns crew (override reason if review required or not the suggested crew)
+  assigned --> acknowledged: crew lead
+  acknowledged --> in_progress: crew lead
+  in_progress --> resolved: crew lead + resolution code
+  resolved --> closed: coordinator or analyst
+  new --> closed: analyst - false positive (reason code + note)
+  assigned --> escalated: any role + note
+  acknowledged --> escalated: any role + note
+  in_progress --> escalated: any role + note
+  escalated --> assigned: coordinator
+  escalated --> closed: system wo_sync - linked WO closed by ingest (from any open status, audited)
+  closed --> [*]

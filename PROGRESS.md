@@ -18,8 +18,9 @@ Work log for [PLAN.md](PLAN.md). The plan says **what** to build; this file reco
 | 5 | Case workflow | ✅ Done | 2026-12-04 | 13 unit tests + 92/92 live end-to-end checks in Chrome (`e2e/phase5_cases.mjs`) |
 | 6 | Operator UI | ✅ Done | 2026-12-04 | All of 6.1–6.8 driven by clicks in Chrome at 1366×768: `e2e/phase6_ui.mjs` 157/157, admin token 14/14, F9 map 7/7, Phase 5 regression 92/92 |
 | 7 | Resilience and observability | ✅ Done | 2026-12-04 | Milestone **M5** reached. `e2e/phase7_resilience.mjs` 105/105 in Chrome; 7.6 stretch (database read-only) built too |
-| 8 | Load test and clean deploy | ⏳ Not started | — | |
-| 9 | Docs and rehearsal | 🟡 Partial | — | README started |
+| — | Operator UI redesign (minimal, plain language) | ✅ Done | 2026-12-04 | `docs/UI_DESIGN.md`; all e2e suites passing in Chrome: phase6 172, phase5 92, token 14, F9 7, phase7 107, new ui-a11y 49 (4 screen sizes + keyboard only) |
+| 8 | Load test and clean deploy | ✅ Done | 2026-12-04 | Milestone **M6** reached. k6, 50 VUs: p95 6.1 ms baseline, 10.4 ms degraded, 0 errors (`loadtest/RESULTS.md`); first run found a GIL convoy, fixed; clean deploy from the README OK |
+| 9 | Docs and rehearsal | ✅ Done (team step left) | 2026-12-04 | All docs written (README, DATA_NOTE, RESPONSIBLE_DESIGN, ARCHITECTURE, VALIDATION, DEMO_SCRIPT, UI_DESIGN). Demos B, C and B+C rehearsed twice each in Chrome by script, 143/143. Left for the team: a spoken, timed run-through and the `v1.0` tag (O26) |
 
 Legend: ✅ done · 🔄 in progress · 🟡 partly done · ⏳ not started · ❌ blocked
 
@@ -34,6 +35,10 @@ Legend: ✅ done · 🔄 in progress · 🟡 partly done · ⏳ not started · �
 | 2026-12-04 (Phase 5) | 130 passed | 123 passed, 7 skipped (mock not in image) | typecheck and build OK; e2e 92/92 in Chrome, run twice |
 | 2026-12-04 (Phase 6) | 139 passed | 132 passed, 7 skipped (mock not in image) | typecheck and build OK; e2e in Chrome: phase6 157/157, token 14/14, F9 7/7, phase5 92/92 |
 | 2026-12-04 (Phase 7) | 151 passed | 144 passed, 7 skipped (mock not in image) | typecheck and build OK; e2e in Chrome: phase7 105/105, regressions phase6 164/164, token 14/14, F9 7/7, phase5 92/92 |
+| 2026-12-04 (UI redesign) | 151 passed | unchanged (no backend change) | typecheck and build OK; e2e in Chrome: phase6 172/172, phase5 92/92, token 14/14, F9 7/7, phase7 107/107, ui-a11y 49/49 (also headed) |
+| 2026-12-04 (Phase 8) | 156 passed | 149 passed, 7 skipped (clean deploy, `--no-cache` build) | typecheck and build OK; e2e in Chrome: phase5 92/92, phase6 169/169 (and 172/172 from the clean copy), token 14/14, F9 7/7, phase7 107/107, ui-a11y 49/49; k6 thresholds pass in all 3 runs |
+| 2026-12-04 (Phase 9, part 1) | 157 passed | 150 passed, 7 skipped | typecheck and build OK; e2e in Chrome: phase6 176/176, phase5 92/92, phase7 107/107, token 14/14, F9 7/7, ui-a11y 49/49, new wording 21/21 |
+| 2026-12-04 (Phase 9, part 4) | 160 passed | 153 passed, 7 skipped (api image rebuilt) | typecheck and build OK; e2e in Chrome: new demo 72/72 (and 143/143 with `RUNS=2`), phase6 216/216, wording 21/21, ui-a11y 49/49 |
 
 ---
 
@@ -585,6 +590,311 @@ Legend: ✅ done · 🔄 in progress · 🟡 partly done · ⏳ not started · �
 
 ---
 
+### 2026-12-04 — Operator UI redesign (user request: "user-friendly, minimal, follow UI design principles") ✅
+
+**Why:** the Phase 6 UI exposed every internal at once. It had a dark system bar with eight pills, R-codes and rule IDs in the queue, raw snake_case labels, a long alert card at the top of the drawer, and a dense case page. It worked, but it was hard to read.
+
+**Principles applied** (written up in `docs/UI_DESIGN.md`)
+- One question per screen.
+- Progressive disclosure: the queue row shows the decision; the drawer, the health panel and tooltips hold the detail.
+- Colour only for meaning.
+- Plain words first, codes second.
+- Show problems, hide normality, but never hide a problem.
+- An 8 px rhythm, one radius, and a light top bar.
+
+**Built** (frontend only; no API change)
+- **Design tokens and stylesheet** (`styles.css`, rewritten). Neutral surfaces. Red, amber and green only for priority, confidence and health. The fixed role colours are R1 blue, R2 violet and R3 amber.
+- **Top bar.**
+  - Brand, tabs (renamed "Data & scenarios" → "Data"), "As of … Dhaka" and "Acting as".
+  - The eight-pill system bar became one **health indicator**. It says "All systems normal", or the most important problem first (server unreachable > database read-only > fallback ranker > role unavailable ⚡ > role degraded > ingest), with "+N" for the rest.
+  - Clicking it opens a health panel: clock in Dhaka + UTC, ingest, the four roles by plain name with breaker ⚡, ranking model, database and versions. It closes on Esc or an outside click.
+- **Queue.**
+  - Summary figures: act now, need review, with data issues.
+  - Five columns: Rank, Area, What we see, Confidence, Next safe step.
+    - Rank is a circle tinted by priority tier.
+    - Area is the name with the DMA ID under it.
+    - What we see shows pattern chips, or a muted "No unusual pattern", above a thin factor bar. The bar is striped when an input is degraded, and its tooltip carries the numbers and the impact multiplier.
+    - Confidence shows High / Medium / Low, "Needs review", and data-issue chips only when something is wrong ("R2 unavailable", "pressure offline", "metrics 18h 30m old").
+    - Next safe step shows the step in plain words, then "Suggested crew X", "Assigned to X", "Queued – …" or "No crew needed", then the case reference.
+  - A one-line legend sits under the table.
+  - An unavailable role is named once, in the Confidence column, not twice. It also stays in the bar as screen-reader text.
+- **Evidence drawer.**
+  - The header gives rank, DMA ID, area name and the badges.
+  - Three tabs:
+    - *Summary*: the next safe step first, with the case and "Humans decide"; "Why it ranks #N" per role in plain names; impact; the alert text in EN / বাংলা / Banglish; data freshness.
+    - *Evidence*: sparklines at full width, rules applied, disagreements, alternatives (unknown codes humanised; no raw `report_noise`) and evidence IDs.
+    - *Context*: work orders, the pressure feed and citizen reports.
+- **Case page.**
+  - A status stepper (New → … → Closed; Escalated is shown red on step 1).
+  - "What happens next" (only the allowed actions), the audit timeline, and a Details panel. The panel includes "Area now: rank #N · confidence · needs review".
+  - The case list has a segmented status filter and quieter export links.
+- **Data / Admin / Map.**
+  - Data: scenarios in a table with a Replay button each, the expected outcome as a subtitle, and a shorter upload hint.
+  - Admin: "Simulate failures" uses plain component names with the code underneath, and a collapsible "How faults work".
+  - Map: the legend floats on the map. The basemap is greyed with a CSS filter so the priority colours stand out; it stays on OSM, because CARTO tiles showed an "API KEY REQUIRED" watermark. The layer toggles are pill checkboxes.
+- `e2e/screenshots.mjs` (`npm run shots`) takes a screenshot of every screen, with no assertions, for review and the demo docs.
+
+**Decisions**
+- **D43.** Health becomes one indicator plus a panel, not always-visible pills. Problems lead, and normal states are not repeated on every screen. The full state is always one click away, and the panel is in the DOM even when closed, so screen readers and tests can read it.
+- **D44.** Plain names with codes as secondary labels: "Flow anomalies R1", "Acoustic survey", "Needs review". Operators read words. Analysts and the audit still get the codes (tooltips, Evidence tab, exports). The safe wording is unchanged.
+- **D45.** The queue row is the decision, and the drawer is the explanation. Rule IDs, scores and multipliers left the row. They are in the bar tooltip and in "Why it ranks #N". The ranking factors stay explicit in every row (the factor bar) and in the drawer.
+- **D46.** The case owner is no longer repeated in the queue row. The row shows the crew and the case status; the owner is on the case page and in the audit. `phase5_cases` now checks the crew and status in the row, and `phase6_ui` checks the owner on the case page.
+
+**Verified (web image rebuilt, real Chrome 153, 1366×768, through :8080)**
+- All five e2e suites were updated to the new UI and run on the final build. Each has 0 unexpected console errors:
+  - `phase6_ui` **168/168**: the top bar and health panel (open, Esc), the queue columns and summary, the drawer's three tabs, the case stepper through every state, scenarios B/C (no High on stale rows), faults (R2 gap, fallback banner, health leads with the fallback), the map legend, and the API outage ("Server unreachable").
+  - `phase5_cases` **92/92**; `phase6_admin_token` **14/14**; `phase6_map_f9` **7/7**.
+  - `phase7_resilience` **107/107**. It gained two checks: the health indicator leads with the fallback ranker, and says "Database read-only".
+  - Count note: phase6 adds one check per expected console error during the outage and tile-blocking steps. That number depends on timing (177 in one run, 168 in the other), and the 164 functional checks are the same.
+- Screenshots reviewed by eye (`e2e/results/ui_*.png`): queue at baseline, health panel, drawer tabs, case list, case page, assign dialog, data, admin, map, queue after B+C, queue with hydraulic + ranker faults.
+- Backend **151 passed** locally (125 s, unchanged; this was a frontend-only change). An earlier `pytest -q` run stalled after its last test and printed no summary; it was killed after more than 10 minutes. The rerun was clean. Cause not found, so it is logged as O21.
+- The stack was left at baseline (no faults, database ok, learned ranker).
+
+**Found and fixed during the redesign**
+- "R2 unavailable" appeared twice in a row (in the bar and in the Confidence column). Under scenario C the bar note was also wrong, because the cause was "pressure offline". It is now shown once, in the data issues, with the right cause.
+- The long alert card dominated the drawer, so the next safe step now comes first and the card moved down.
+- Sparklines were too narrow, the raw `report_noise` label showed in alternatives, the map legend was centred, and the "why" labels wrapped. All fixed.
+- The queue's case reference read "CASE-0002New" to screen readers. A real space was added.
+- A stray `sed` temp file (`frontend/src/seddFidOd`, NUL bytes only) was deleted. All source files were checked: complete, with no NUL bytes.
+
+**Follow-up: screen sizes, keyboard, map, test stall**
+- **New suite `e2e/ui_viewports_keyboard.mjs` (`npm run ui-a11y`), 49 checks.**
+  - At 1024×768, 1280×720, 1366×768 and 1920×1080 it checks: no sideways scroll, the top bar on one row with everything inside the window, the queue table fits, and the drawer, case page and map legend fit.
+  - Keyboard only: Tab to the health indicator, then Enter / Esc; Tab to "Acting as"; Tab to a queue row, then Enter opens the drawer; Tab to the Evidence tab; Esc; Space on the next row; Tab to a case link, then Enter; Tab to "Assign crew", then Enter. Each stop shows a visible focus ring.
+- **Found and fixed.**
+  - **1024×768 overflowed by 74 px.** The role select ran off-screen. Responsive top bar: below 1240 px the "Acting as" text and the "AS OF" label hide; below 1100 px the brand name hides and the tab padding shrinks. The as-of time always stays. A long health message truncates, with the full text in its tooltip.
+  - **Closing the drawer with Esc dropped focus to `<body>`** (keyboard users lost their place). Opening the drawer now moves focus to its close button, and closing it returns focus to the row that opened it.
+  - Queue rows open with Space as well as Enter. Their accessible name is now "Rank N: area (DMA). Press Enter for the evidence".
+  - **O20 (map): report clusters are now amber rings** (10% fill) instead of opaque discs, so the red priority fill of #1 and #2 shows under them. Polygon fill is 0.6, and the tooltip says "needs review" instead of "REVIEW REQUIRED".
+- **O21 (pytest stall) explained in part.**
+  - The missing summary line comes from `pytest.ini` already adding `-q`, so `pytest -q` became `-qq`, which hides "N passed". That run had not stalled.
+  - The other run really was still alive after 10 minutes. Four runs since then were clean (125 s, 142 s, 130 s, 100 s).
+  - `faulthandler_timeout = 300` is now in `pytest.ini`, so any future stall dumps every thread's stack.
+- **Verified on the final build** (all in Chrome 153, each with 0 console errors):
+  - phase6 **172/172**, phase5 **92/92**, token **14/14**, F9 **7/7**, phase7 **107/107**;
+  - ui-a11y **49/49**, also run headed and slowed in a visible window;
+  - backend **151 passed**.
+  - Screenshots reviewed: `ui_vp_*.png`, the 1024 top bar with faults, and the map rings.
+
+**Not tested:** screens narrower than 1024 px and phones (a control-room desktop tool; out of scope). A real screen reader was not used; accessible names and focus order were checked programmatically. The ARIA tab pattern's arrow-key navigation is not built (Tab, Enter and Space work).
+
+**Open items from this phase:** O21 (watch).
+
+---
+
+### 2026-12-04 — Phase 8: Load test and clean deploy ✅
+**Built**
+- `loadtest/queue.js` (k6 0.55, compose profile `loadtest`):
+  - mix: 80% `GET /api/queue`, 20% `GET /api/dma/{random id}`;
+  - load: 0 → 10 → **50** virtual users → 0 over 2 minutes, 0.5–1.5 s think time;
+  - thresholds: errors < 1%, p95 < 300 ms overall *and* per endpoint, body checks > 99%. The queue check needs 8 ranked items with 4 factors; the DMA check needs a non-empty series.
+- `loadtest/RESULTS.md`: method, machine, results, per-endpoint table, the bottleneck the first run found and the fix, capacity after the fix, how to run, limits. Raw k6 output and Grafana screenshots (pinned to each run's window) are in `loadtest/results/`.
+- **Fix for the bottleneck the first run found** (details under "Found and fixed"):
+  - `/api/dma/{id}` loads only that DMA's rows (`load_bundle(..., dma_id=)`). Metric rows are read as column tuples, not ORM objects.
+  - `app/readcache.py`: queue and DMA-detail JSON are cached and rebuilt once per data change. An engine hook marks INSERT / UPDATE / DELETE / REPLACE, and only a **commit** bumps the data generation; a rollback does not. Every request still reads one real row, so a broken database still switches the API to read-only mode. New metric: `nrw_read_cache_total{endpoint,result}`.
+  - `backend/Dockerfile`: OpenBLAS / OpenMP / MKL pinned to 1 thread per call.
+- `tests/test_readcache.py` (5 tests):
+  - repeats are hits with identical bodies;
+  - a case transition and a Scenario E ingest show at once;
+  - an unknown DMA is 404 and not cached;
+  - only committed writes invalidate.
+- README: status line, a "First start" section (internet for the first build, ~4 min; models train in ~3 s; Grafana needs up to a minute; Docker resources; `down -v` to start over) and a "Load test" section.
+
+**Verified**
+- **Load test** (whole stack plus k6 on one laptop: i5-8250U 4C/8T, Docker 8 vCPU / 5.7 GB). All thresholds pass in every run:
+
+| Run | Requests | Errors | p50 | p95 | p99 | Max |
+|---|---|---|---|---|---|---|
+| Baseline | 2,703 | 0.00% | 3.1 ms | **6.1 ms** | 9.9 ms | 19.8 ms |
+| Scenario C applied (degraded) | 2,692 | 0.00% | 4.3 ms | **10.4 ms** | 19.1 ms | 34.5 ms |
+| Baseline through nginx (`BASE_URL=http://web`) | 2,684 | 0.00% | 3.5 ms | **7.1 ms** | 12.3 ms | 239 ms |
+
+- **Grafana during the runs:** the request-rate panel shows the ramp; p95 stays at about 5–10 ms; the error rate is 0%. The degraded run shows "REVIEW REQUIRED 2" and GUL pressure 3.97 h old.
+- **Capacity after the fix** (closed loop, no think time): about 150 req/s for each endpoint at 10–20 clients. `/api/dma` at 10 clients went from 3.8 req/s (p95 3.7 s) to 154 req/s (p95 94 ms).
+- **Responses unchanged.** The queue and all 8 DMA-detail responses are byte-for-byte identical before and after the change, at baseline and after Scenarios C + E.
+- **Regression after the change** (Chrome 153, each with 0 console errors): phase5 92/92, phase6 169/169, token 14/14, F9 7/7, phase7 107/107, ui-a11y 49/49.
+- **8.3 Clean-machine deploy**, following only the README:
+  - The committable working tree (193 files, 2.3 MB; no `.env`, `.venv`, `node_modules`, wheels, databases or models) was copied to a new folder, `G:\nrw-clean-check`. The repo's own stack was stopped and its app images removed.
+  - `docker compose down -v` removed the data volume. `docker compose build --no-cache` took 220 s. `docker compose up --build` was ready 21 s later, and the models trained in 2.9 s on first start.
+  - Every README health check passed:
+    - `healthz` ok; `readyz` ok (database and Data_Pack);
+    - status ok: learned ranker, 4 roles ok, as-of 2025-12-02 00:30 Dhaka;
+    - UI 200 with 8 queue items;
+    - Prometheus targets up;
+    - Grafana healthy with the "NRW Command — platform overview" dashboard (15 panels);
+    - `docker compose exec api python -m pytest`: **149 passed, 7 skipped**.
+  - `npm install` + `phase6_ui` from the clean copy: **172/172 in Chrome, 0 console errors**.
+  - A B → C → reset replay by API matched the brief:
+    - after B: DHN goes from #4 to #3 at medium confidence, "reports not supported by flow or pressure";
+    - after C: ingest degraded; MDP low ("pressure feed offline"); GUL medium ("pressure feed stale 3h58m");
+    - reset: back to baseline.
+  - Nothing in the build or run broke. The README gaps (stale status line, no first-start or load-test notes) are fixed.
+  - The clean stack was stopped and the main stack restarted from `g:\Hackathon` at baseline.
+- Backend **156 passed** locally (151 + 5 read-cache tests, 230 s, no stall). In the clean container: 149 passed, 7 skipped (mock not in image).
+
+**Decisions**
+- **D47.** The hot reads are cached with invalidation in the database engine, not in each write path, so a new writer cannot forget it. Bodies are bytes tagged with the generation they were built under. A write during a build leaves that entry stale at once, never wrong for long. One build lock per endpoint, so a change causes one rebuild, not one per waiting thread. The cost is one tiny probe query per request, kept on purpose so the cache never hides a database failure (Phase 7 read-only mode).
+- **D48.** Still one uvicorn process. With the cache, one process serves about 150 req/s, far above what one control room polls (about 1 req/s per open screen). Several processes would need the breaker, fault and read-only state moved out of process memory (for example into Redis). That is more moving parts for no demo benefit.
+- **D49.** The BLAS thread pin stays even though it was not the cause. One BLAS thread per call is right for a server that runs requests on a thread pool, and it removes a variable from future tests.
+
+**Found and fixed**
+- **The first load runs failed the latency thresholds**: p95 4.54 s overall and 6.68 s on `/api/dma`, with 0 errors. Two wrong guesses came first, stated here plainly:
+  1. Chrome loading Grafana during the run. A run on a quiet machine was *worse*.
+  2. OpenBLAS oversubscription (8 threads per numpy call). Pinning it changed nothing.
+  
+  Real cause, found by sampling every thread's stack under load: `load_bundle` read **every DMA's metric rows as ORM objects on every drawer request**. That is pure-Python work under the GIL, while the sqlite driver releases and re-takes the GIL for each row. With many threads the hand-offs queue up (a GIL convoy), so throughput *fell* as clients were added (28.5 req/s with 1 client, 3.8 with 10). Fixed as described under "Built".
+- **The first cache version hid a database fault.** `test_db_fault_serves_cached_reads_and_refuses_writes` failed: a cache hit never touched the database, so read-only mode never started. Fixed with the per-request probe. `SELECT 1` is not enough, because SQLite answers it without opening the file.
+- The fusion run's read-only snapshot called `model_dump` on the new `Response` (`remember_snapshot_failed` in the logs). It now builds the snapshot from `_build_queue` directly.
+- The first Grafana screenshots mixed in traffic from the capacity test (1-minute rate windows). The recorded runs were redone after 75 s idle, with the time range pinned to each run.
+- RESULTS.md first said a recompute takes "1–3 s". The API logs show 150–400 ms (median 187 ms over 26 runs); corrected.
+
+**Not tested:** writes under load (the optional `ingest.js` was not built). Each ingest triggers a 150–400 ms recompute, and triggers that arrive during a run are merged. Nor was there a separate load-generator machine or server-class hardware. The clean check used a copy of the working tree, not a `git clone`, because the Phase 7–8 work is not committed yet. A clone after the user's next commit should behave the same.
+
+**Open items from this phase:** O22 (write load test, low). The user deleted `G:\nrw-clean-check` afterwards. Note: the clean copy shares the compose project name `nrw`, so its `down -v` also removed the main stack's data volume; the main stack re-seeded itself at baseline.
+
+---
+
+### 2026-12-04 — Phase 9 (part 1): Data note and responsible design 🔄
+**Built**
+- `docs/DATA_NOTE.md` (9.3):
+  - the source of every row, with counts read from the live database (17 original + 295 generated metric rows);
+  - the generator (seed 2026, formulas, 4 planted events) and how scenarios are stored;
+  - the 6 approximate boundaries; the holdout fill rule and its caveat (BRD-005's inflow is derived from its night flow);
+  - what each model trains on, 9 assumptions, limitations.
+- `docs/RESPONSIBLE_DESIGN.md` (9.4): what the system never does (each with its enforcement and its test), when a human must review, safe wording, personal data, known false positives, limits.
+- Each claim in both documents was checked against the code. Three were corrected before saving: a wrong test path, a polygon-certainty claim the code does not make, and a confidence "cap" now stated as rule F4.
+- README (9.1 complete): a "Data and scenarios" section (UI, API and CLI ways to replay and reset, checked live), a "Documents" table, and the new `npm run wording`.
+
+**Found and fixed**
+- **T18 was never built.** A work order of type `illegal_connection_review` (allowed by the schema; no sample uses it) would have shown its raw type in the drawer.
+  - Fix: one display map in `format.ts`. Work-order types are now in plain words, and this one reads "Connection review (category only, not a finding)".
+  - The backend already ignores the type as a signal (not in `WO_BASE`). Checked live: uploading such a work order leaves the area's priority and rank unchanged.
+- **The Phase 8 read cache served stale data after a CLI write.** Repro on the live stack:
+  - `docker compose exec api python -m app.cli scenario c`: the database had snapshot 2 with ingest degraded, but `/api/queue` kept serving snapshot 1 with "ok".
+  - Cause: the invalidation hooks run only in the API process, and the CLI writes from its own process.
+  - A first fix used SQLite's `PRAGMA data_version`. It was dropped before release, because its values are per connection, so every new pooled connection had to invalidate the cache, and the pool opens and closes overflow connections under load.
+  - **Final fix:** the commit hook (installed in every process through `init_engine`) commits a fresh random data token in `app_state` together with each write. Every request reads that token, which is also the database probe that keeps read-only mode working.
+  - A random token, not a counter or a snapshot ID, because a CLI reset restarts snapshot IDs at 1.
+  - New test `test_writes_from_another_process_are_seen`: a real second Python process writes, then the cache must be invalid. It fails without the token write and passes with it.
+  - Live: CLI `scenario c` and CLI `reset` both show at once.
+  - k6 baseline re-run: p95 6.1 ms, 0 errors (unchanged).
+
+**Verified**
+- New e2e suite `e2e/safe_wording.mjs` (`npm run wording`), **21/21** in Chrome:
+  - the connection-review upload (accepted, priority and rank unchanged, plain drawer wording);
+  - a scan of 226 rendered screen reads for verdict words: queue, 3 drawer tabs × 8 areas, map, case list and every case page, at baseline and after B, C, A, E, holdout and D.
+- Regression on the final build (Chrome 153, each with 0 console errors): phase6 176/176, phase5 92/92, phase7 107/107, token 14/14, F9 7/7, ui-a11y 49/49, wording 21/21.
+- Backend **157 passed** locally. In the container: **150 passed, 7 skipped**.
+- The stack was left at baseline.
+
+**Decisions**
+- **D50.** Cache validity is a shared token written by the commit hook, not per-connection state. Any process that writes through the app's engine invalidates every API cache, and the check is one primary-key read per request. Writes made outside the app (the sqlite3 shell by hand) are not detected; this is documented in `readcache.py`.
+
+**Open items from this phase:** none new. Still to do in Phase 9: ARCHITECTURE, VALIDATION (O10, O11), DEMO_SCRIPT, rehearsals.
+
+---
+
+### 2026-12-04 — Phase 9 (part 2): Architecture ✅
+**Built**
+- `docs/ARCHITECTURE.md` (9.2): overview and containers, ingest, the recompute pipeline, the read path, the four roles (question, method, inputs), fusion rules F1–F10 with every constant, priority and confidence formulas, cases, resilience, observability, the API (all 30 routes, taken from the live OpenAPI), code map.
+- Five diagrams, drawn from the **code** rather than copied from the plan. Sources are `docs/diagrams/*.mmd`; PNGs are in `docs/img/`:
+  - system overview;
+  - ingest sequence;
+  - fusion decision in the real rule order (F3, F2, F4, F5, F6, F7, F8, F1, then the caps and F10; the plan's diagram had a different order);
+  - case lifecycle;
+  - read path with the cache and read-only mode.
+- `docs/diagrams/render.mjs` renders them with mermaid in Chrome. Mermaid is installed with `--no-save`, so neither `package.json` nor the lockfile changes.
+
+**Verified**
+- Every constant and claim was checked against the code: weights, caps, bands (0.75 / 0.45), gate 0.15, breaker 3 / 30 s → 120 s, ranker timeout 2 s, metric names against the live `/metrics`, routes against `/openapi.json`.
+- All five PNGs were viewed. Fixed before keeping them:
+  - the first overview was 3,844 px wide (redrawn top-down);
+  - the sequence diagram did not parse (`;` ends a statement in mermaid);
+  - mermaid's responsive sizing shrank every image to 300 px;
+  - labels wrapped too early;
+  - the case diagram implied that a work-order closure only works from two states.
+- A link check over README and all docs found 0 broken relative links.
+
+---
+
+### 2026-12-04 — Phase 9 (part 3): Validation and ablation ✅
+**Built**
+- `backend/app/evaluation.py` (`python -m app.evaluation`): one script for every number in `docs/VALIDATION.md`.
+  - It runs on throwaway databases in a temp folder and never touches the running system.
+  - It writes `docs/validation/tables.md` and `results.json`.
+  - It reads labels to *score* only; a new test checks that no inference code imports it.
+- `backend/app/datagen/report_hand_labels.csv`: hand labels (language, DMA, intent, duplicate group, incident, and the reason) for the 15 real reports.
+- `docs/VALIDATION.md` (9.5):
+  - R1 per-pattern precision and recall, every real tagged row, billing artifacts without their flag, detection delay;
+  - R2 learned vs hand-set AUC;
+  - R3 language, DMA, intent and duplicates (with the pack's `duplicate_of` hidden);
+  - ranking P@2, MRR and score gap, learned vs fallback, on 8 data states;
+  - **ablation** of every role in every state.
+- `tests/test_evaluation.py` (3 tests): the hand labels cover exactly the 15 reports and agree with the existing intent labels; no report text is in the training seed; inference never imports the evaluation.
+
+**Results (honest version in the doc)**
+- R1: real tagged rows 9/10. The one "miss" is MDP 3 Dec, `multi_cause` vs a heat-only tag; the brief says the leak persists.
+- R1 generated: physical precision and recall 0.91; 1 false leak flag in 215 ordinary days; delay 0 days for 3 leaks and 1 day for a ramp.
+- **GUL-014 is flagged on 30 Nov, a day before its tag** (CUSUM).
+- R3: 15/15 for language, DMA and intent. With duplicate labels hidden: exact-duplicate recall 0.55, incident grouping 48/48.
+- **Ranking: P@2 = 1.0 and MRR = 1.0 in all 8 states.** Relevant DMAs score at least 68 against at most 3.2. Trap DMAs (JTR in A, DHN in B) stay #3.
+- **Ablation: every role changes the ranking** in at least two states. Without R1, P@2 falls to 0.5 in C, B+C and D. R2, R3 and R4 each flip the top 2 in at least one state.
+
+**Found during validation (reported, not tuned away)**
+- The learned R2 night-flow component scores **below** the hand-set formula it replaced on real rows (AUC 0.84 vs 0.96, n = 10) → O23.
+- R1 baselines ignore weekdays: 3 false `demand_surge` days on Fri/Sat, and 2 billing artifacts missed without their flag (read as normal, never as a leak) → O24.
+- Text duplicate detection misses translations; incident clustering catches them → O25.
+- The learned and fallback rankers give the **same full order** in all 8 states. Stated plainly in the doc: the fallback is a full-quality safety net.
+- My first evaluation run showed the ranker putting a leak last on every generated day. Cause: the script passed timezone-aware clocks, so R1, R2 and R4 failed and every priority was 0. Fixed (naive UTC, like the app). The script now **refuses** to report a run in which a role is down without being switched off.
+
+**Verified**
+- The local run and `docker compose exec api python -m app.evaluation` print **identical** tables, so the evaluation is deterministic.
+- The live stack was left at baseline (queue unchanged).
+- The claims in the doc were checked against the results JSON and the role outputs (for example the R2 scores of MDP and JTR in D, and full-order equality).
+
+### 2026-12-04 — Phase 9 (part 4): Demo script and rehearsal ✅
+**Built**
+- `docs/DEMO_SCRIPT.md` (9.6). It covers:
+  - setup before the session and the moves every demo uses (reset, replay, open a card or a case, switch role);
+  - Demos B, C and B+C as tables of step, time budget, exact click path, what to point at, and what to say;
+  - a recovery table and how to rehearse.
+
+  Every quoted number and label was read from the live screens.
+- `e2e/demo_rehearsal.mjs` (`npm run demo`). It drives the script click by click in Chrome at 1366×768, checks every "Point at" item and saves one screenshot per step (`e2e/results/demo_*.png`). It also checks Grafana and the `fusion_decision` log line. Options: `DEMO=B|C|BC`, `RUNS=2`, `HEADED=1 PAUSE=6000` to practise over it.
+- **UI addition (found while writing the script):** the demo plan says "3 reports resolved by landmark, language labels corrected", but the drawer showed neither. Each report line in the **Context** tab now says how the report was placed ("placed by DMA hint / landmark / landmark (fuzzy match) / map point", or "location unresolved"). When the detected language differs from the file, it says so, for example "mixed (file said en)". The data was already in `/api/dma/{id}`.
+- README: `npm run demo` added to the e2e list and DEMO_SCRIPT to the documents table. PLAN: 9.6 ticked; all of §12 ticked; its "Safe language" row pointed at a `test_safety.py` that never existed and now points at `test_fusion.py::test_no_banned_words_in_templates_and_ui` and `e2e/safe_wording.mjs`.
+
+**Verified (9.7 rehearsal)**
+- `RUNS=2 npm run demo`: **143/143, 0 console errors**, so each demo ran twice.
+- Click time per demo: B 17–30 s, C 18–22 s, B+C 4–7 s. The talk track in the script is budgeted at 4:40 (B) and 4:15 (C), under the 5-minute limit.
+- After the api rebuild, one more full run: 72/72.
+- Every step screenshot was reviewed by eye: baseline queue, GUL card, replay notice, DHN reports (landmark lines visible), F2 conflict, summary, case timeline, Bangla alerts, the "R2 degraded +1" status panel, GUL frozen, MDP offline, the override dialog and audit, F7, the fallback banner, Grafana.
+- Regressions after the UI change: phase6 216/216 (the count varies with expected console lines), wording 21/21, ui-a11y 49/49.
+- Backend 160 local. The container showed 157 because the image predated `test_evaluation.py`; after a rebuild it shows 153 + 7 skipped = 160.
+- The stack was left at baseline.
+
+**Differences from the plan text, written into the script as the screen actually shows them**
+- Demo C step 2: there is no separate "Ingest degraded" banner. The status pill turns amber and reads "R2 degraded +1"; its panel shows "Data ingest: degraded".
+- Scenario C's title on screen is "Stale / delayed pressure ingest".
+- During a demo, Grafana's p95 reads near 1 s, because every reset and replay recomputes the queue (about 1 s each). The script tells the presenter to quote RESULTS.md for steady-state reads (p95 6.1 ms).
+
+**Not done (needs people)**
+- A spoken, timed run-through by the presenters, and the `v1.0` tag and freeze (the user commits and tags) → O26.
+
+### 2026-12-04 — Real-time check from the user's side ✅
+User question: "without opening the browser, how can you test that it works in real time from the user's perspective?"
+- **Answer:** the e2e suites run the installed Chrome 153 in headless mode. It is the same browser engine, rendering and JavaScript, just with no window. But until now the demo script only checked screens *after its own clicks*.
+- **New `e2e/realtime.mjs` (`npm run realtime`):** two separate browser users run side by side. The **viewer** opens the queue and never clicks, scrolls or reloads. The **operator** replays B, assigns a case and switches the ranker off and on by UI clicks. Scenario C and the reset come from the **CLI**, outside any browser. For each change the test measures how long the viewer takes to show it. A page marker and a navigation counter prove the viewer page is the same instance throughout.
+- **Results:** 11/11 in three runs (headless twice, once headed with `SLOWMO=400` so the windows were visible on screen), 0 console errors. The viewer showed each change 2.1–4.6 s after it was saved, within one 5 s poll. CLI changes were already on screen by the time `docker compose exec` returned.
+- `VIDEO=1` records the viewer window to `e2e/results/realtime_viewer.webm` (38.7 s, 11/11 passed). Frames at 2 s, 22 s and 37 s were checked: baseline, then every outside change on the untouched page (fallback banner, MDP offline, GUL stale and assigned, DHN verify reports), then baseline again. Screenshots per step: `e2e/results/realtime_*.png`.
+- **ffmpeg setup quirk (2026-12-05):**
+  - The user installed ffmpeg build 1013 with a newer Playwright. The pinned `playwright-core` 1.49.1 needs build **1010**.
+  - Its own installer (`npx playwright-core install ffmpeg`) downloads the zip in 2 s, then hangs while extracting on Node 26. It leaves a 0-byte or broken `ffmpeg-win64.exe` and a lock that makes later launches fail with `spawn EBUSY`.
+  - Fix: stop the hung installer, then unpack `%TEMP%\playwright-download-ffmpeg-win64-1010.zip` into `%LOCALAPPDATA%\ms-playwrightfmpeg-1010` (PowerShell `Expand-Archive`) and create an empty `INSTALLATION_COMPLETE` file.
+  - `ffmpeg-win64.exe -version` then reports `n7.0.1-playwright-build-1010`.
+
+---
+
 ## Open items
 
 | # | Item | Owner phase | Status |
@@ -594,12 +904,12 @@ Legend: ✅ done · 🔄 in progress · 🟡 partly done · ⏳ not started · �
 | O3 | First git commit, when the user asks | — | **done**: the user committed and pushed `ea06468` to a private GitHub repo (2026-12-04). Clean check: no secrets, databases, models or node_modules tracked |
 | O4 | After each ingest, trigger a fusion recompute (debounced) | Phase 4 (4.4) | **done** (Phase 4) |
 | O5 | Turn `wo_update` events into case-audit entries | Phase 5 (5.4) | **done** (Phase 5) |
-| O6 | Write the generator method, seed, events and holdout fill rule into `docs/DATA_NOTE.md` | Phase 9 (9.3) | open (the content is in the generator docstring) |
+| O6 | Write the generator method, seed, events and holdout fill rule into `docs/DATA_NOTE.md` | Phase 9 (9.3) | **done**: `docs/DATA_NOTE.md` |
 | O7 | UI ingest panel: replay buttons, reset, upload, rejections table | Phase 6 (6.6) | **done** (Phase 6) |
 | O8 | Write R3 annotations (detected_language, resolved_dma_id, intent, dedup_of, cluster_id, needs_review) to `citizen_reports` during recompute | Phase 4 (4.4) | **done** (Phase 4) |
-| O9 | Model training takes about 10 s in the container (feature loop). Fine at startup; vectorise if it ever matters. | Phase 8 | open (low) |
-| O10 | Role validation tables (precision/recall, CUSUM delay, R2 AUC, dedup and intent metrics) for `docs/VALIDATION.md` | Phase 9 / §8.3 | open (numbers are in the Phase 3 log) |
-| O11 | Ranker evaluation on real tagged rows and the holdout (precision@2, MRR, learned vs fallback) plus the **ablation table** (each role removed in turn) | Phase 9 / §8.3 | open |
+| O9 | Model training takes about 10 s in the container (feature loop). Fine at startup; vectorise if it ever matters. | Phase 8 | **closed**: 2.9 s on the clean first start (Phase 8); later starts load the saved bundle |
+| O10 | Role validation tables (precision/recall, CUSUM delay, R2 AUC, dedup and intent metrics) for `docs/VALIDATION.md` | Phase 9 / §8.3 | **done**: `docs/VALIDATION.md` §1–3 |
+| O11 | Ranker evaluation on real tagged rows and the holdout (precision@2, MRR, learned vs fallback) plus the **ablation table** (each role removed in turn) | Phase 9 / §8.3 | **done**: `docs/VALIDATION.md` §4–5 |
 | O12 | Queue items carry `case: null` until the case workflow exists; auto-open cases above threshold or with an open WO | Phase 5 (5.2) | **done** (Phase 5) |
 | O13 | UI: explanation drawer (card, Bangla alert), crew column, F2/F4/F5 visuals, unresolved-reports list | Phase 6 | **done** (Phase 6): drawer, crew line, F2/F4/F5/F7/F10 visuals, F9 markers on the map |
 | O14 | Add the Chrome/Edge Playwright UI smoke scripts (scenario sweep + role switcher + API outage) to the repo for the Phase 9 demo check | Phase 9 | mostly done: `phase5_cases`, `phase6_ui` (role switcher, scenarios B/C, API outage), `phase6_admin_token`, `phase6_map_f9`; a sweep of A, D, E and holdout through the UI is still open |
@@ -608,3 +918,10 @@ Legend: ✅ done · 🔄 in progress · 🟡 partly done · ⏳ not started · �
 | O17 | The basemap loads public OSM tiles from the browser (needs internet). The map works without them, but for an offline venue set `VITE_TILE_URL` to a local tile server or accept polygons only. | Phase 8 / 9 | open (low) |
 | O18 | The apparent-loss sparkline's scale includes flagged outlier days (e.g. a near-zero estimated day for GUL), which flattens the recent trend. It is honest and drawn hollow; consider clamping flagged points to the band edge. | Phase 9 | open (low) |
 | O19 | Prometheus `rate()` cannot see the first increment of a brand-new series, so a single isolated 4xx/5xx (for example one refused write) does not show in the error-rate graph; repeated errors do (the UI polls every 5 s in read-only mode). The counters themselves are correct. | Phase 8 | open (low) |
+| O20 | Map at whole-city zoom: report-cluster markers covered the priority fill of #1 and #2 | UI redesign | **done**: clusters are drawn as rings. The polygons are still small at whole-city zoom (zoom in or click a label). |
+| O21 | One local pytest run was still alive after more than 10 minutes and was killed. The missing summary on other runs was only `-qq` (`addopts` already has `-q`). Four runs since then were clean (100–142 s). `faulthandler_timeout = 300` is now set, so a repeat will dump thread stacks. | Phase 8 | open (watch): the Phase 8 full run was clean (156 passed, 230 s) |
+| O22 | Load-test the write path (ingest + recompute under concurrent reads); optional `ingest.js` from plan 8.1 | Phase 8 | open (low) |
+| O23 | The learned R2 night-flow-share component scores below the hand-set formula on real rows (AUC 0.84 vs 0.96, n = 10). Prefer the formula until real data allows a proper test. | Validation | open |
+| O24 | R1 baselines ignore weekdays (3 false demand flags on Fri/Sat; 2 billing artifacts missed without the flag). Use per-weekday baselines with real data. | Validation | open |
+| O25 | Text duplicate detection misses translations (incident clustering catches them). Add a cross-language similarity step. | Validation | open (low) |
+| O26 | Plan 9.7, the human part: presenters rehearse B, C and B+C aloud with a timer (5 min each) using `docs/DEMO_SCRIPT.md` (`HEADED=1 PAUSE=6000 npm run demo` helps), then tag `v1.0` and freeze | Team | open |

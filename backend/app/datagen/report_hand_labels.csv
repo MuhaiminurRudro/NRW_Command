@@ -1,0 +1,16 @@
+report_id,language,dma_id,intent,dup_group,incident,why
+RPT-1001,bn,DMA-GUL-014,low_pressure,G1,GUL-1,"Bangla script: ""very low water pressure at Mohammadpur Beribadh"""
+RPT-1002,en,DMA-GUL-014,low_pressure,,GUL-1,English: low pressure near Beribadh
+RPT-1003,bn,DMA-GUL-014,no_water,G1,GUL-1,"Bangla script (labelled mixed in the pack): ""no water all night at Beribadh""; the pack marks it a duplicate of RPT-1001"
+RPT-1010,mixed,DMA-MDP-007,low_pressure,,MDP-1,"Banglish (labelled en in the pack): ""Mirpur 10, little water in the shower"""
+RPT-1020,mixed,DMA-DHN-003,low_pressure,,DHN-0,"Banglish (labelled en in the pack): ""only a trickle on Dhanmondi road""; 28 Nov, days before the flood"
+RPT-B-0001,bn,DMA-DHN-003,no_water,G2,DHN-1,"Bangla: ""no water at Dhanmondi 27"""
+RPT-B-0002,bn,DMA-DHN-003,no_water,G2,DHN-1,Same text as RPT-B-0001 (pack: duplicate)
+RPT-B-0003,en,DMA-DHN-003,no_water,G2,DHN-1,English translation of RPT-B-0001 (pack: duplicate)
+RPT-B-0004,bn,DMA-DHN-003,low_pressure,,DHN-1,"Bangla: ""pressure very low"""
+RPT-B-0005,en,DMA-DHN-003,no_water,,DHN-1,"English: ""WASA line dry"" (no DMA hint; landmark only)"
+RPT-B-0006,bn,DMA-DHN-003,no_water,,DHN-1,"Bangla: ""not waterlogging, there is no water"" (negation)"
+RPT-B-0007,en,DMA-DHN-003,low_pressure,,DHN-1,English: low pressure (no DMA hint)
+RPT-B-0008,bn,DMA-DHN-003,no_water,G2,DHN-1,Same text as RPT-B-0001 (pack: duplicate)
+RPT-B-0009,en,DMA-DHN-003,other,,DHN-1,"English: ""help dhanmondi water"" (no specific problem stated)"
+RPT-B-0010,bn,DMA-DHN-003,no_water,G2,DHN-1,Same text as RPT-B-0001 (pack: duplicate)

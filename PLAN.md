@@ -671,16 +671,16 @@ Every role runs inside a wrapper that applies a timeout, catches exceptions and 
 
 ### Phase 8 — Load test and clean deploy (T+5:15 → 6:00)
 
-- [ ] **8.1 k6 script** (`loadtest/queue.js`).
+- [x] **8.1 k6 script** (`loadtest/queue.js`).
   - Mix: 80% `GET /api/queue`, 20% `GET /api/dma/{random id}`.
   - Stages: ramp to 10 virtual users over 30 s, to **50** over 60 s, then down to 0 over 30 s.
   - Thresholds: `http_req_failed < 1%`, `p(95) < 300 ms`.
-  - Optional `ingest.js`: 5 virtual users POSTing small metric batches.
-- [ ] **8.2 Run and record.**
+  - Optional `ingest.js`: 5 virtual users POSTing small metric batches. *(Not built: read paths only; see RESULTS.md "Limits".)*
+- [x] **8.2 Run and record.**
   - Command: `docker compose --profile loadtest run --rm k6 run /scripts/queue.js --summary-export=/results/queue-summary.json`
   - Run it twice: once on the baseline and once with **Scenario C applied** (degraded mode).
   - `loadtest/RESULTS.md` records: machine CPU and RAM, VUs, duration, total requests, RPS, p50/p90/p95/p99/max, error %. Add a screenshot of the Grafana latency panel taken during the run.
-- [ ] **8.3 Clean-machine deploy check.** Clone into a new folder, run `docker compose down -v`, then `docker compose up --build`. Follow **only** the README and fix whatever breaks.
+- [x] **8.3 Clean-machine deploy check.** Clone into a new folder, run `docker compose down -v`, then `docker compose up --build`. Follow **only** the README and fix whatever breaks.
 
 **Done when:** RESULTS.md contains real numbers and the README steps work exactly as written.
 **Milestone M6.**
@@ -689,30 +689,30 @@ Every role runs inside a wrapper that applies a timeout, catches exceptions and 
 
 ### Phase 9 — Docs and rehearsal (T+6:00 → 7:00)
 
-- [ ] **9.1 `README.md`:**
+- [x] **9.1 `README.md`:**
   - prerequisites and the one-command start
   - ports
   - how the Data_Pack is mounted and loaded (automatically at start, or via CLI)
   - how to confirm health (`/healthz`, `/readyz`, Grafana)
   - how to replay scenarios via CLI, API or UI
   - how to run the tests and the load test
-- [ ] **9.2 `docs/ARCHITECTURE.md`:** the diagrams from §4 and §6 (exported to PNG under `docs/img/`), role descriptions, fusion rules, data flow and the API list.
-- [ ] **9.3 `docs/DATA_NOTE.md` (required):**
+- [x] **9.2 `docs/ARCHITECTURE.md`:** the diagrams from §4 and §6 (exported to PNG under `docs/img/`), role descriptions, fusion rules, data flow and the API list.
+- [x] **9.3 `docs/DATA_NOTE.md` (required):**
   - which data is original, generated or scenario
   - the generator method, seed and parameters, and the injected events
   - the holdout fill rule and approximate geometry
   - assumptions (shift recurrence, SLA snapshot, weekday factors)
   - limitations
-- [ ] **9.4 `docs/RESPONSIBLE_DESIGN.md`:**
+- [x] **9.4 `docs/RESPONSIBLE_DESIGN.md`:**
   - human review boundaries and the no-auto-dispatch rule
   - no theft or fraud verdicts, no billing or valve actions
   - safe wording
   - PII handling
   - known false positives (billing batch, demand surge, report floods)
   - limitations of synthetic data
-- [ ] **9.5 `docs/VALIDATION.md`:** role metrics and the **ablation table** (§8.3).
-- [ ] **9.6 `docs/DEMO_SCRIPT.md`:** copy §9 and add exact click paths.
-- [ ] **9.7 Rehearse** demo B, demo C and **B+C together**, twice each, at no more than 5 minutes per demo. Tag `v1.0` and freeze.
+- [x] **9.5 `docs/VALIDATION.md`:** role metrics and the **ablation table** (§8.3).
+- [x] **9.6 `docs/DEMO_SCRIPT.md`:** copy §9 and add exact click paths. *(Every click path driven and checked in Chrome by `e2e/demo_rehearsal.mjs`.)*
+- [ ] **9.7 Rehearse** demo B, demo C and **B+C together**, twice each, at no more than 5 minutes per demo. Tag `v1.0` and freeze. *(Click paths rehearsed twice each by `RUNS=2 npm run demo`: 143/143, 0 console errors, 17–30 s of clicking per demo; the talk track in DEMO_SCRIPT.md is budgeted at 4:40 (B) and 4:15 (C). Still for the team: a spoken, timed run-through and the `v1.0` tag.)*
 
 **Done when:** every box in §12 is ticked.
 **Milestone M7: ready to demo.**
@@ -1121,26 +1121,26 @@ Each item from PDF §14, with the evidence that covers it:
 
 | PDF checklist item | Evidence | Where |
 |---|---|---|
-| [ ] At least 2 ingest source types work | metrics, reports, WOs, pressure, sensors, crews | Ingest panel, `/api/ingest/batches` |
-| [ ] At least 3 roles named and demonstrated | R1–R4 pills, factor bars, ablation table | Queue, `docs/VALIDATION.md` |
-| [ ] Fusion shown on conflicting or multi-role signals | F2 (B), F4/F5 (C), F6 (D) | Evidence drawer "Disagreements", log rule IDs |
-| [ ] Ranked queue with visible factors | Stacked factor bars and impact multiplier | Queue |
-| [ ] At least 2 risk pattern types with evidence | `physical_loss`, `billing_artifact`, `demand_surge`, `report_driven_suspicion`, `multi_cause` | Pattern chips and evidence list |
-| [ ] Case owner, status and at least one transition | GUL-014 → CREW-N1, acknowledged | Cases and audit export |
-| [ ] Stale or missing data handled safely (C) | Demo C | §9 |
-| [ ] Report flood without over-certainty (B) | Demo B | §9 |
-| [ ] Deploy works on a clean machine | Step 8.3 | README |
-| [ ] Architecture diagram and load-test results | Diagram, p50/p95/p99, error % | `docs/ARCHITECTURE.md`, `loadtest/RESULTS.md` |
-| [ ] Operator-facing app | React UI | `:8080` |
-| [ ] Safe language, no theft claims | Wording table, banned-word test | §13, `test_safety.py` |
-| [ ] Resilience and load-test evidence ready live | Admin faults panel, Grafana | `:8080/admin`, `:3000` |
+| [x] At least 2 ingest source types work | metrics, reports, WOs, pressure, sensors, crews | Ingest panel, `/api/ingest/batches` |
+| [x] At least 3 roles named and demonstrated | R1–R4 pills, factor bars, ablation table | Queue, `docs/VALIDATION.md` |
+| [x] Fusion shown on conflicting or multi-role signals | F2 (B), F4/F5 (C), F6 (D) | Evidence drawer "Disagreements", log rule IDs |
+| [x] Ranked queue with visible factors | Stacked factor bars and impact multiplier | Queue |
+| [x] At least 2 risk pattern types with evidence | `physical_loss`, `billing_artifact`, `demand_surge`, `report_driven_suspicion`, `multi_cause` | Pattern chips and evidence list |
+| [x] Case owner, status and at least one transition | GUL-014 → CREW-N1, acknowledged | Cases and audit export |
+| [x] Stale or missing data handled safely (C) | Demo C | §9 |
+| [x] Report flood without over-certainty (B) | Demo B | §9 |
+| [x] Deploy works on a clean machine | Step 8.3 | README |
+| [x] Architecture diagram and load-test results | Diagram, p50/p95/p99, error % | `docs/ARCHITECTURE.md`, `loadtest/RESULTS.md` |
+| [x] Operator-facing app | React UI | `:8080` |
+| [x] Safe language, no theft claims | Wording table, banned-word tests, rendered-screen scan | §13, `test_fusion.py::test_no_banned_words_in_templates_and_ui`, `e2e/safe_wording.mjs` |
+| [x] Resilience and load-test evidence ready live | Admin faults panel, Grafana | `:8080/admin`, `:3000` |
 
 Also check the recommended extras:
-- [ ] automated ingest tests
-- [ ] model and policy version in the API
-- [ ] case audit export
-- [ ] Bangla alert sample
-- [ ] map or ward context
+- [x] automated ingest tests
+- [x] model and policy version in the API
+- [x] case audit export
+- [x] Bangla alert sample
+- [x] map or ward context
 
 ---
 

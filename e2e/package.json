@@ -9,7 +9,12 @@
     "phase6": "node phase6_ui.mjs",
     "phase6-token": "node phase6_admin_token.mjs",
     "phase6-f9": "node phase6_map_f9.mjs",
-    "phase7": "node phase7_resilience.mjs"
+    "phase7": "node phase7_resilience.mjs",
+    "ui-a11y": "node ui_viewports_keyboard.mjs",
+    "wording": "node safe_wording.mjs",
+    "shots": "node screenshots.mjs",
+    "demo": "node demo_rehearsal.mjs",
+    "realtime": "node realtime.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.49.1"

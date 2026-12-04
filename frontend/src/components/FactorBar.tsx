@@ -1,37 +1,40 @@
 import type { Factor } from "../api/types";
-import { ROLE_SHORT } from "../format";
+import { ROLE_PLAIN, ROLE_SHORT } from "../format";
 
-/** Stacked bar of each role's contribution to the fused evidence, plus the impact multiplier. */
+/** Thin stacked bar: each role's share of the fused evidence. Hover for the numbers; the drawer explains them. */
 export function FactorBar({ factors }: { factors: Factor[] }) {
   const signal = factors.filter((f) => f.role !== "impact");
   const impact = factors.find((f) => f.role === "impact");
+  const down = signal.filter((f) => f.status === "down");
   const title = signal
     .map(
       (f) =>
-        `${ROLE_SHORT[f.role]}: score ${fmt(f.score)} × weight ${fmt(f.weight)} = ${fmt(f.contribution)} (${f.status})` +
+        `${ROLE_PLAIN[f.role]} (${ROLE_SHORT[f.role].split(" ")[0]}): ${f.status === "down" ? "unavailable" : `contributes ${fmt(f.contribution)}`}` +
+        (f.status === "degraded" ? " (degraded input)" : "") +
         (f.note ? `\n   ${f.note}` : ""),
     )
-    .concat(impact ? [`${ROLE_SHORT.impact}: ×${impact.multiplier?.toFixed(2)}`] : [])
+    .concat(impact?.multiplier != null ? [`Impact multiplier ×${impact.multiplier.toFixed(2)}`] : [])
     .join("\n");
 
   return (
     <div className="factor-bar" title={title}>
-      <div className="track">
-        {signal.map((f) =>
-          f.status === "down" ? (
-            <span key={f.role} className="seg seg-down">
-              {ROLE_SHORT[f.role].split(" ")[0]} unavailable
-            </span>
-          ) : (
+      <div className="track" aria-hidden="true">
+        {signal
+          .filter((f) => f.status !== "down")
+          .map((f) => (
             <span
               key={f.role}
               className={`seg seg-${f.role} ${f.status === "degraded" ? "seg-degraded" : ""}`}
               style={{ width: `${Math.max(0, (f.contribution ?? 0) * 100)}%` }}
             />
-          ),
-        )}
+          ))}
       </div>
-      {impact?.multiplier != null && <span className="impact">×{impact.multiplier.toFixed(2)}</span>}
+      {/* An unavailable role has no segment; the row's data issues (Confidence column) say why. */}
+      {down.map((f) => (
+        <span key={f.role} className="seg-down sr-only">
+          {ROLE_SHORT[f.role].split(" ")[0]} unavailable
+        </span>
+      ))}
     </div>
   );
 }

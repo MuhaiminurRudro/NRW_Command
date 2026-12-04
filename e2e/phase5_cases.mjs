@@ -5,7 +5,9 @@ import { ACTORS, API_DIRECT, BASE, api, check, compose, download, launch, parseC
   waitReady } from "./lib.mjs";
 
 const { coordinator: CO, crew_lead: CL, analyst: AN } = ACTORS;
-const NEXT = 6, CASE = 7; // queue table columns
+// The queue's "Next safe step" column (index 4) holds the step, the crew line and the case reference with its status.
+// The case owner is not repeated in the queue row; it is on the case page (checked in phase6_ui).
+const NEXT = 4, CASE = 4;
 const { browser, page, consoleErrors } = await launch();
 
 const cases = async (q = "") => (await api(page, "GET", `/api/cases${q}`)).body;
@@ -31,8 +33,8 @@ try {
   const open = (await detail(GUL)).audit[0];
   check("open audited by system:fusion with snapshot + policy", open.actor === "system:fusion" &&
     open.to_status === "new" && open.snapshot_id && open.policy_version === "fusion-1.0.0");
-  await waitCell(page, "DMA-GUL-014", CASE, new RegExp(`${GUL}.*new.*unassigned`, "i"), "GUL case cell shows NEW / unassigned");
-  await waitCell(page, "DMA-UTT-011", CASE, /^—$/, "UTT has no case");
+  await waitCell(page, "DMA-GUL-014", CASE, new RegExp(`Suggested crew CREW-N1 ${GUL} ?new$`, "i"), "GUL case cell shows NEW, crew only suggested (unassigned)");
+  await waitCell(page, "DMA-UTT-011", CASE, /^(?!.*CASE-)/, "UTT has no case");
 
   // ------------------------------------------------------------------ 2. refusals change nothing
   section("2. Guards: refusals are rejected and write no audit");
@@ -59,8 +61,8 @@ try {
   check("owner Coordinator-A, CREW-N1 (crew_lead_night), acoustic survey, no override",
     r.body.owner === "Coordinator-A" && r.body.assignee === "CREW-N1" && r.body.assignee_role === "crew_lead_night" &&
     r.body.next_step === "acoustic_survey" && r.body.audit.at(-1).override === false && r.body.warnings.length === 0);
-  await waitCell(page, "DMA-GUL-014", CASE, /assigned.*owner Coordinator-A.*CREW-N1/i, "GUL case cell -> ASSIGNED, owner, crew");
-  await waitCell(page, "DMA-GUL-014", NEXT, /Assigned → CREW-N1 \(assigned\)/, "GUL next step shows the assigned crew");
+  await waitCell(page, "DMA-GUL-014", CASE, /Assigned to CREW-N1 CASE-\d+ ?assigned$/i, "GUL case cell -> ASSIGNED to CREW-N1");
+  await waitCell(page, "DMA-GUL-014", NEXT, /^Acoustic survey Assigned to CREW-N1/, "GUL next step shows the assigned crew");
   r = await act(GUL, CL, { action: "acknowledge" });
   check("acknowledge 200", r.status === 200 && r.body.status === "acknowledged");
   await waitCell(page, "DMA-GUL-014", CASE, /acknowledged/i, "GUL case cell -> ACKNOWLEDGED");
@@ -103,7 +105,7 @@ try {
   await waitCell(page, "DMA-DHN-003", CASE, /escalated/i, "DHN case cell -> ESCALATED");
   mdp = await item("DMA-MDP-007");
   check("MDP recommended CREW-N1 again", mdp.next_step.crew_recommendation === "CREW-N1");
-  await waitCell(page, "DMA-MDP-007", NEXT, /Recommend CREW-N1/, "MDP next step -> Recommend CREW-N1");
+  await waitCell(page, "DMA-MDP-007", NEXT, /Suggested crew CREW-N1/, "MDP next step -> Suggested crew CREW-N1");
   r = await act(DHN, CO, { action: "assign", assignee: "CREW-N1", override_reason: "Re-sent after road cleared" });
   check("coordinator reassigns escalated DHN -> assigned", r.status === 200 && r.body.status === "assigned");
 
@@ -154,7 +156,7 @@ try {
   check("duplicate -> 409", (await api(page, "POST", "/api/cases", { headers: AN, body: { dma_id: "DMA-UTT-011" } })).status === 409);
   check("crew lead -> 403", (await api(page, "POST", "/api/cases", { headers: CL, body: { dma_id: "DMA-BRD-005" } })).status === 403);
   check("bad dma id -> 422", (await api(page, "POST", "/api/cases", { headers: AN, body: { dma_id: "XYZ" } })).status === 422);
-  await waitCell(page, "DMA-UTT-011", CASE, /new.*unassigned/i, "UTT case cell -> NEW");
+  await waitCell(page, "DMA-UTT-011", CASE, /CASE-\d+ ?new$/i, "UTT case cell -> NEW");
 
   // ------------------------------------------------------------------ 10. Scenario C then E: WO sync closes GUL
   section("10. Scenario C (monitor) then E (recover): WO-8831 closure closes GUL via system:wo_sync");
@@ -170,7 +172,7 @@ try {
     last.action === "wo_closed" && last.from_status === "in_progress" && last.to_status === "closed" &&
     last.details.source === "scenario_e" && last.details.preserved.wo_assignee_role === "crew_lead_night");
   check("GUL not reopened after E", (await cases("?dma_id=DMA-GUL-014")).count === 1);
-  await waitCell(page, "DMA-GUL-014", CASE, /closed.*owner Coordinator-A/i, "GUL case cell -> CLOSED");
+  await waitCell(page, "DMA-GUL-014", CASE, /CASE-\d+ ?closed$/i, "GUL case cell -> CLOSED");
 
   // ------------------------------------------------------------------ 10b. a repair that did not hold reopens
   section("10b. Scenario D: new MDP data after its repair still shows the loss -> a new case opens (D28)");
@@ -184,7 +186,7 @@ try {
     JSON.stringify(reopened.details.reasons));
   check("GUL (recovered) and JTR (false positive) not reopened",
     (await cases("?dma_id=DMA-GUL-014")).count === 1 && (await cases("?dma_id=DMA-JTR-002")).count === 1);
-  await waitCell(page, "DMA-MDP-007", CASE, new RegExp(`${mdpCases[0].case_id}.*new.*unassigned`, "i"),
+  await waitCell(page, "DMA-MDP-007", CASE, new RegExp(`${mdpCases[0].case_id} ?new$`, "i"),
     "MDP case cell -> the new case, NEW");
 
   // ------------------------------------------------------------------ 11. exports, downloaded by the browser
@@ -240,7 +242,7 @@ try {
   check("reset", (await api(page, "POST", "/api/admin/reset")).status === 200);
   all = await cases();
   check("baseline: 4 new cases again", all.count === 4 && all.cases.every((c) => c.status === "new"));
-  await waitCell(page, "DMA-GUL-014", CASE, /new.*unassigned/i, "back to baseline");
+  await waitCell(page, "DMA-GUL-014", CASE, /CASE-\d+ ?new$/i, "back to baseline");
 } catch (e) {
   check("script completed without exception", false, e.stack);
 } finally {

@@ -4,7 +4,8 @@ NeuraHack 2026 final. Decision support for a water utility control room: it fuse
 feeds, work orders and citizen reports into a ranked, explainable investigation queue with human-owned cases.
 It never dispatches crews, changes billing or controls valves.
 
-> Status: Phase 1 (scaffold) complete. See [PLAN.md](PLAN.md) for the build plan and progress.
+> Status: Phases 0–9 complete: load-tested, verified on a clean deploy, documented, and the three demos rehearsed in a real browser (see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)).
+> See [PLAN.md](PLAN.md) for the build plan and [PROGRESS.md](PROGRESS.md) for the log.
 
 ## Prerequisites
 
@@ -26,6 +27,26 @@ docker compose up --build
 
 Settings are optional: copy `.env.example` to `.env` to override them. `Data_Pack/Data_Pack` is mounted
 read-only into the API at `/data`.
+
+**First start.**
+- The first build downloads Python and npm packages, so it needs internet. It took about 4 minutes on a 4-core laptop. Later builds use the cache.
+- The API trains its models on first start (a few seconds) and is ready when `/readyz` answers `ok`.
+- Grafana runs its database migrations on first start and needs up to a minute before the dashboard opens.
+- Give Docker Desktop at least 4 CPUs and 4 GB of memory. The whole stack was tested with 8 vCPU / 5.7 GB.
+- To start again from nothing: `docker compose down -v` (removes the database volume), then `docker compose up --build`.
+
+## Data and scenarios
+
+- On first start, with an empty database, the API loads the baseline from `Data_Pack/Data_Pack/samples` and generates the synthetic history (295 rows, seed 2026). What is original and what is generated is described in [docs/DATA_NOTE.md](docs/DATA_NOTE.md).
+- Scenarios A–E and the holdout are loaded only when replayed. Replays only move the simulated clock forward, so **reset before each demo**.
+
+| Way | Replay Scenario B | Reset to baseline |
+|---|---|---|
+| UI | Data tab → "Replay" on B | Data tab → "Reset to baseline" |
+| API | `curl -X POST localhost:8080/api/scenarios/b/replay` | `curl -X POST localhost:8080/api/admin/reset` |
+| CLI | `docker compose exec api python -m app.cli scenario b` | `docker compose exec api python -m app.cli reset` |
+
+More CLI commands: `ingest samples`, `ingest invalid` (all 6 rows rejected and logged), `ingest file <kind> <path>`, `status`, `train`, `roles`.
 
 ## Confirm health
 
@@ -74,15 +95,17 @@ A work-order closure ingested through the platform (Scenario E) closes the linke
 
 ## Operator UI
 
-<http://localhost:8080> (readable at 1366×768). The **Acting as** switcher on the right of the tab row sets the role for every request.
+<http://localhost:8080> (readable at 1366×768). The design principles are in [docs/UI_DESIGN.md](docs/UI_DESIGN.md): one question per screen, details on demand, colour only for meaning, plain words, problems shown and normality hidden.
+
+**Top bar.** The five tabs; a **health indicator** ("All systems normal", or the most important problem first, e.g. "R2 unavailable ⚡", "Database read-only"). Click it for the clock (Dhaka + UTC), data ingest, the four roles with circuit breakers, the ranking model, the database and versions. Then "As of … Dhaka" and the **Acting as** switcher, which sets the role for every request.
 
 | Tab | What it shows and does |
 |---|---|
-| **Queue** | Ranked queue: pattern chips, stacked factor bar (R1/R2/R3 × R4), confidence and REVIEW REQUIRED badges, data age, next safe step with crew, case status. Hatched rows = live data late, frozen or missing. Click a row for the **evidence drawer**: card in EN / বাংলা / Banglish, night-flow and loss sparklines with the baseline band, rules fired, disagreements, alternatives, humans decide, caveats, evidence IDs with timestamps, impact, work orders, pressure feed, reports, and an "Open a case" button. Links use `/?dma=DMA-…`. |
-| **Map** | DMA polygons coloured by priority (dashed = approximate boundary), rank labels, 400 m rings around critical sites, report clusters, grey markers for reports with no DMA (F9). Click a DMA for the drawer. Basemap from OpenStreetMap (set `VITE_TILE_URL` at build time to change it); with no internet the polygons still show, with a note. |
-| **Cases** | List with status filters and false-positive feedback; detail with owner, assignee, next step, the action buttons the current role may use, the audit timeline, and CSV / JSON export (all or one case). Assigning a REVIEW REQUIRED item, or a crew other than the recommended one, asks for an override reason and a confirmation: "Low confidence — human review required. The system will not dispatch automatically." |
-| **Data & scenarios** | Replay A–E and holdout, **Reset to baseline** (with confirmation), file upload by kind, recent batches, rejected rows with reasons. |
-| **Admin** | Per component (R1–R4, learned ranker): healthy / switched off / raises errors / times out, with live role and circuit-breaker state (faults from `FAULTS=` are locked). "Fail every database call" for the read-only demo. Recompute, and the admin token (kept in the browser tab only). |
+| **Queue** | Summary (act now / need review / with data issues), then the ranked table: rank, area, what we see (pattern chips + a thin factor bar: flow anomalies, pressure & work orders, citizen reports; striped = degraded input; hover for the numbers), confidence (High / Medium / Low, "Needs review", and data-age chips only when data is late), next safe step with the suggested or assigned crew and the case. Hatched rows = live data late, frozen or missing. Click a row for the **evidence drawer**: *Summary* (next safe step, open or view the case, why it ranks #N per role, impact, alert text in EN / বাংলা / Banglish, data freshness), *Evidence* (night-flow and loss sparklines with the baseline band, rules applied, disagreements, alternatives, evidence IDs with timestamps) and *Context* (work orders, pressure feed, citizen reports). Links use `/?dma=DMA-…`. |
+| **Map** | DMA polygons coloured by priority (dashed = approximate boundary), rank labels, optional 400 m rings around critical sites and report clusters, grey markers for reports with no DMA (F9); the legend floats on the map. Click a DMA for the drawer. Basemap from OpenStreetMap, greyed so the priorities stand out (set `VITE_TILE_URL` at build time to change it); with no internet the polygons still show, with a note. |
+| **Cases** | List with status filters, false-positive feedback and CSV / JSON audit export. The case page shows a status stepper (New → Assigned → Acknowledged → In progress → Resolved → Closed), "What happens next" with only the actions the current role may use, the audit timeline, and the facts (area's current rank and confidence, owner, assignee, crew). Assigning a review-required item, or a crew other than the suggested one, asks for an override reason and a confirmation: "Low confidence — human review required. The system will not dispatch automatically." |
+| **Data** | Replay scenarios A–E and the holdout, **Reset to baseline** (with confirmation), file upload by kind, recent batches, rejected rows with reasons. |
+| **Admin** | Simulate failures per component (flow anomalies, pressure & work orders, citizen reports, impact, learned ranker): healthy / switched off / raises errors / times out, with live status and circuit-breaker state (faults from `FAULTS=` are locked). "Database: read-only mode from cache". Recompute, the admin token (kept in the browser tab only) and versions. |
 
 ## Resilience and observability
 
@@ -117,6 +140,22 @@ A work-order closure ingested through the platform (Scenario E) closes the linke
   - error rate, ingest accepted vs rejected, role health with breaker state, data age per DMA, REVIEW REQUIRED over time, case transitions, fusion duration.
 - To edit the dashboard, change `ops/grafana/build_dashboard.py`, then run `python ops/grafana/build_dashboard.py ops/grafana/provisioning/dashboards/nrw-overview.json`.
 
+## Load test
+
+k6 runs inside the compose network (profile `loadtest`): 80% `GET /api/queue`, 20% `GET /api/dma/{id}`, ramping to
+50 virtual users over 2 minutes. Pass criteria are errors below 1% and p95 below 300 ms. Measured: p95 6.1 ms
+at baseline and 10.4 ms with Scenario C applied, with 0 errors. Method, results, Grafana screenshots and the bottleneck
+the first run found are in [loadtest/RESULTS.md](loadtest/RESULTS.md).
+
+```bash
+curl -X POST http://localhost:8080/api/admin/reset
+docker compose --profile loadtest run --rm --no-deps k6 run /scripts/queue.js --summary-export=/results/queue-baseline.json
+```
+
+- `--no-deps` stops compose from recreating the running api container.
+- In Git Bash on Windows, prefix the command with `MSYS_NO_PATHCONV=1`. Otherwise Git Bash rewrites `/scripts/...` into a Windows path.
+- `-e BASE_URL=http://web` sends the load through the nginx proxy, the same path the browser uses.
+
 ## End-to-end tests (real Chrome)
 
 With the stack running (`docker compose up`), these drive the live system through <http://localhost:8080> while the UI is open in Chrome. They reset the demo data at the start and the end.
@@ -124,15 +163,37 @@ With the stack running (`docker compose up`), these drive the live system throug
 ```bash
 cd e2e && npm install
 npm run phase5        # case workflow: every action, refusal, scenario, export download and an api restart
-npm run phase6        # operator UI by clicks: shell, queue, drawer, cases + actions + override dialog, exports,
+npm run phase6        # operator UI by clicks: top bar + health panel, queue, drawer tabs, cases + stepper + actions,
+                      #   override dialog, exports,
                       #   scenarios, upload + rejections, faults, map (also with tiles blocked), 1366x768, API outage, reset
 npm run phase6-token  # restarts the api with a random ADMIN_TOKEN: refused without it, works once entered in the UI
 npm run phase6-f9     # uploads a report with no DMA (e2e/fixtures) and checks its map marker is in view
 npm run phase7        # faults + breakers (off / error / timeout, self-recovery), database read-only mode (also
                       #   FAULTS=db at startup), log events + PII redaction, Grafana panels have data (~4 min)
+npm run ui-a11y       # 1024x768, 1280x720, 1366x768, 1920x1080 (no sideways scroll, top bar, drawer, map legend)
+                      #   + keyboard only: health panel, role switch, queue row -> drawer -> tabs -> Esc, case actions
+npm run wording       # no verdict words on any rendered screen (baseline + every scenario); a connection-review
+                      #   work order shows as "category only, not a finding" and does not change the ranking
+npm run shots         # screenshot tour of every screen (no assertions) -> e2e/results/ui_*.png
+npm run realtime      # an untouched viewer window updates by itself (no reload) when another user replays, assigns or
+                      #   switches a fault, and when the CLI changes data; prints the delay for each (UI polls every 5 s)
+npm run demo          # docs/DEMO_SCRIPT.md click by click (demos B, C, B+C), checks each step, times it
+                      #   -> e2e/results/demo_*.png; DEMO=B|C|BC, RUNS=2, HEADED=1 PAUSE=6000 to practise over it
 ```
 
 Set `CHROME_PATH` if Chrome is not in a standard location, `HEADED=1` to watch the run, and `SLOWMO=300` (ms per action) to follow it live, e.g. `HEADED=1 SLOWMO=300 npm run phase7`. Downloads and screenshots go to `e2e/results/`.
+
+## Documents
+
+| Document | Contents |
+|---|---|
+| [docs/DATA_NOTE.md](docs/DATA_NOTE.md) | Where every row comes from (original, generated, scenario, holdout), the generator, the holdout fill rule, assumptions, limitations |
+| [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md) | What the system never does, when a human must review, safe wording, personal data, known false positives |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | The three live demos (B, C, B+C) step by step: exact clicks, what to point at, what to say, recovery tips |
+| [docs/UI_DESIGN.md](docs/UI_DESIGN.md) | Operator UI principles and layout |
+| [docs/VALIDATION.md](docs/VALIDATION.md) | Role metrics on real and generated data, ranking quality, ablation (every role changes the ranking); reproduce with `docker compose exec api python -m app.evaluation` |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, the four roles, fusion rules, cases, resilience, API (with diagrams) |
+| [loadtest/RESULTS.md](loadtest/RESULTS.md) | Load test method and results |
 
 ## Local development
 

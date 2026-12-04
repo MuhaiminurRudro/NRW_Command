@@ -310,11 +310,11 @@ def recompute(session: Session, reason: str = "manual", faults: set[str] | None 
 def _remember_for_read_only(session: Session) -> None:
     """Keep the queue and status as the API would serve them, for read-only mode (plan 7.6). Never raises."""
     from app import dbguard  # local imports: these API modules import this one indirectly
-    from app.api.queue import get_queue
+    from app.api.queue import _build_queue
     from app.api.system import system_status
 
     try:
-        dbguard.remember_snapshot(get_queue(session).model_dump(mode="json"), system_status(session))
+        dbguard.remember_snapshot(_build_queue(session).model_dump(mode="json"), system_status(session))
     except Exception as exc:  # noqa: BLE001
         log.warning("remember_snapshot_failed", error=repr(exc))
 
