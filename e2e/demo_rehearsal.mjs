@@ -117,8 +117,8 @@ async function demoB() {
   await openDrawer("DMA-DHN-003");
   await drawerTab("Evidence");
   let t = await drawerText();
-  check("B3 evidence: 6 unique in 18 min, 10 raw, 4 duplicate, social 8",
-    /6 unique report\(s\) in 18 min near Dhanmondi 27 \(10 raw, 4 duplicate\); channels: social 8/.test(t), t.slice(0, 300));
+  check("B3 evidence: 10 reports in 18 min, 6 unique, 4 duplicates, social 8",
+    /10 reports in 18 min near Dhanmondi 27: 6 unique, 4 duplicates; channels: social 8, app 1, call center 1/.test(t), t.slice(0, 300));
   await drawerTab("Context");
   await page.locator(".drawer ul.reports").waitFor();
   const reps = await page.locator(".drawer ul.reports li").allInnerTexts();
@@ -141,7 +141,7 @@ async function demoB() {
   t = await drawerText();
   check("B4 Medium confidence + Needs review badges", /Medium confidence/.test(t) && /Needs review/.test(t));
   check("B4 next safe step: verify the reports first, control-room call-back", /Verify the reports first: control-room call-back/.test(t));
-  check("B4 Humans decide listed", /Humans decide[\s\S]*field check is needed after the call-back/.test(t));
+  check("B4 Humans decide listed", /Humans decide[\s\S]*field check is needed after the call-back/i.test(t), t.slice(0, 400));
   await step("B4_dhn_summary");
   await closeDrawer();
 

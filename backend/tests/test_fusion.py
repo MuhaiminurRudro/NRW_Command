@@ -214,7 +214,7 @@ def test_no_banned_words_in_templates_and_ui():
 def test_generated_text_has_no_banned_words(fsession):
     payload, _ = queue_after(fsession, "b", "c")
     for dma, exp in payload["explanations"].items():
-        for text in (exp["card_en"], exp["alert_banglish"]):
+        for text in (exp["card_en"], exp["alert_en"], exp["alert_banglish"]):
             assert not BANNED.search(text), (dma, BANNED.search(text))
 
 
@@ -237,6 +237,40 @@ def test_gul_card_under_c_reads_like_the_pdf_example(fsession):
     assert "শব্দ শনাক্তকারী" in bn
     assert re.search(r"[0-9]", bn.replace("DMA-GUL-014", "")) is None  # Bangla digits only
     assert "astha majhari" in exp["alert_banglish"] and "18% beshi" in exp["alert_banglish"]
+    en = exp["alert_en"]  # the same facts as the Bangla alert, in plain English
+    for needle in ("Beribadh", "18% above normal", "3 h 58 min late", "Confidence in this assessment is medium",
+                   "acoustic leak detector", "must review"):
+        assert needle in en, (needle, en)
+
+
+def test_english_alert_is_plain_language_for_every_area_and_scenario(fsession):
+    """The EN alert tab must read like the Bangla one: no evidence IDs, rule codes, model names or raw codes."""
+    from app.ingest.seed import reset_and_seed
+
+    seen_notes: set[str] = set()
+    for scenarios in ((), ("a",), ("b",), ("c",), ("b", "c"), ("d",), ("e",), ("holdout",)):
+        reset_and_seed(DATA_DIR)  # each state starts from the baseline
+        fsession.expire_all()
+        payload, items = queue_after(fsession, *scenarios)
+        for dma, exp in payload["explanations"].items():
+            en = exp["alert_en"]
+            assert re.search(r"\[ev-|F\d+|CUSUM|policy|ranker|hgb|kL/h|\(s\)|_", en) is None, (scenarios, dma, en)
+            assert f"Confidence in this assessment is {items[dma]['confidence']['band']}." in en, (scenarios, dma, en)
+            assert ("must review" in en) == items[dma]["review_required"], (scenarios, dma, en)
+            assert ("পর্যালোচনা প্রয়োজন" in exp["alert_bn"]) == items[dma]["review_required"], (scenarios, dma)
+            # a doubt about the flow data (old or flagged reading) is said in every language, never silently dropped
+            t_note = next(f["note"] or "" for f in items[dma]["factors"] if f["role"] == "temporal")
+            if (m := re.search(r"latest reading is (\d+) h old", t_note)):
+                assert f"The latest flow reading is {m.group(1)} hours old." in en, (scenarios, dma, en)
+                assert "ঘণ্টা পুরোনো" in exp["alert_bn"] and "ghonta purono" in exp["alert_banglish"], (scenarios, dma)
+            if "latest reading flagged" in t_note:
+                assert "The latest flow reading is marked" in en, (scenarios, dma, en)
+                assert "হিসেবে চিহ্নিত" in exp["alert_bn"] and "hishebe chinhito" in exp["alert_banglish"], (scenarios, dma)
+            if "latest reading" not in t_note:
+                assert "flow reading" not in en, (scenarios, dma, en)
+            assert ". tai" not in exp["alert_banglish"] and "  " not in en, (scenarios, dma, exp["alert_banglish"])
+            seen_notes.add(t_note)
+    assert any("h old" in n for n in seen_notes) and any("flagged" in n for n in seen_notes)  # both cases exercised
 
 
 def test_report_only_alert_under_b(fsession):
@@ -245,6 +279,8 @@ def test_report_only_alert_under_b(fsession):
     assert "ধানমন্ডি ২৭" in exp["alert_bn"] and "১০টি অভিযোগ" in exp["alert_bn"] and "স্বতন্ত্র ৬টি" in exp["alert_bn"]
     assert "যাচাই" in exp["alert_bn"]
     assert "REVIEW REQUIRED" in exp["card_en"] and "Conflict:" in exp["card_en"]
+    assert "10 reports came in from the Dhanmondi 27 area" in exp["alert_en"] and "6 unique" in exp["alert_en"]
+    assert "needs verification" in exp["alert_en"] and "no digging yet" in exp["alert_en"]
 
 
 def test_artifact_alert_mentions_no_field_dispatch(fsession):
@@ -252,6 +288,8 @@ def test_artifact_alert_mentions_no_field_dispatch(fsession):
     exp = payload["explanations"]["DMA-JTR-002"]
     assert "বিলিং" in exp["alert_bn"] and "মাঠে দল পাঠানোর দরকার নেই" in exp["alert_bn"]
     assert "no field dispatch" in exp["card_en"]
+    assert "billing-data effect, not evidence of water loss" in exp["alert_en"]
+    assert "no field team is needed" in exp["alert_en"]
 
 
 # --------------------------------------------------------------------------- persistence and events

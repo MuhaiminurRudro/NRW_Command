@@ -54,7 +54,7 @@ The system's text says what the data shows, how sure it is, and what a person sh
 |---|---|
 | suspected loss · needs verification · unusual pattern · possible billing data artifact · REVIEW REQUIRED · "Humans decide:" | confirmed leak · definitely · proven · certain · theft · stealing · fraud · illegal use · auto-dispatch |
 
-- **English cards and Bangla / Banglish alerts are templates** filled from stored metrics (`app/explain/`). No text is generated freely by a model, so an alert cannot state a number or a claim that is not in the evidence. The English card cites the evidence IDs (with timestamps) behind its numbers, and a test checks that every cited ID exists in the item's evidence.
+- **Alerts (English, Bangla, Banglish) and the English analyst card are templates** filled from stored metrics (`app/explain/`). No text is generated freely by a model, so an alert cannot state a number or a claim that is not in the evidence. The English card cites the evidence IDs (with timestamps) behind its numbers, and a test checks that every cited ID exists in the item's evidence.
 - **Bangla alerts use Bangla digits** and the same safe phrases. For example, "আস্থা মাঝারি" (confidence medium), and "মাঠে দল পাঠানোর দরকার নেই" (no need to send a field crew) for a billing artifact.
 - **Enforcement:**
   - `tests/test_fusion.py::test_no_banned_words_in_templates_and_ui` scans every template, fusion and role module and the whole frontend source.

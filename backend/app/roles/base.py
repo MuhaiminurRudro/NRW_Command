@@ -42,6 +42,20 @@ def clip(value: float, lo: float = 0.0, hi: float = 1.0) -> float:
     return max(lo, min(hi, value))
 
 
+def signed_pct(change: float, digits: int = 0) -> str:
+    """'+12%' / '-3%'; a change that rounds to zero is '+0%', never '-0%'."""
+    v = round(change, digits)
+    return f"{(v if v != 0 else 0.0):+.{digits}f}%"
+
+
+def sla_phrase(hours_left: float) -> str:
+    """Plain SLA status for evidence text: 'SLA 36 h left', 'SLA due now', 'SLA overdue by 5 h'."""
+    h = round(hours_left)
+    if h > 0:
+        return f"SLA {h} h left"
+    return "SLA due now" if h == 0 else f"SLA overdue by {-h} h"
+
+
 def evidence(eid: str, etype: str, text: str, source: str, observed_at: str | None = None,
              value: float | None = None, baseline: float | None = None) -> dict:
     return {"id": eid, "type": etype, "text": text, "source": source, "observed_at": observed_at,

@@ -76,7 +76,9 @@ export function EvidenceDrawer({ item, asOf, snapshotId, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const alertText = exp.data ? { en: exp.data.card_en, bn: exp.data.alert_bn, banglish: exp.data.alert_banglish }[lang] : "";
+  const alertText = exp.data
+    ? { en: exp.data.alert_en ?? exp.data.card_en, bn: exp.data.alert_bn, banglish: exp.data.alert_banglish }[lang]
+    : "";
   const d = detail.data;
   const signal = item.factors.filter((f) => f.role !== "impact");
   const impact = item.factors.find((f) => f.role === "impact");
@@ -327,6 +329,15 @@ export function EvidenceDrawer({ item, asOf, snapshotId, onClose }: Props) {
                 ))}
               </ul>
             </section>
+
+            {exp.data && (
+              <section>
+                <details className="analyst-card">
+                  <summary>Analyst card (full decision record)</summary>
+                  <pre className="card-text">{exp.data.card_en}</pre>
+                </details>
+              </section>
+            )}
           </>
         )}
 

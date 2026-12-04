@@ -10,7 +10,7 @@ import math
 
 from app.ml.features import BASELINE_DAYS, MIN_BASELINE_DAYS, Features, latest_features
 from app.ml.training import ModelBundle
-from app.roles.base import RoleOutput, clip, evidence
+from app.roles.base import RoleOutput, clip, evidence, signed_pct
 from app.roles.data import DataBundle
 from app.timeutil import iso_z
 
@@ -70,7 +70,7 @@ def _evidence(dma_id: str, f: Features, patterns: list[str]) -> list[dict]:
     obs = f.target_ts.strftime("%Y-%m-%dT%H:%M:%SZ")
     pct = (f.nf_ratio - 1) * 100
     ev = [evidence(f"ev-nf-{sid}-{day}", "metric",
-                   f"Night flow {f.nf:.1f} kL/h, {pct:+.0f}% vs {BASELINE_DAYS}-day baseline {f.med_nf:.1f}",
+                   f"Night flow {f.nf:.1f} kL/h, {signed_pct(pct)} vs {BASELINE_DAYS}-day baseline {f.med_nf:.1f}",
                    "dma_metrics", obs, round(f.nf, 2), round(f.med_nf, 2))]
     if f.loss is not None:
         ev.append(evidence(f"ev-loss-{sid}-{day}", "metric",
@@ -78,17 +78,17 @@ def _evidence(dma_id: str, f: Features, patterns: list[str]) -> list[dict]:
                            "dma_metrics", obs, round(f.loss, 1), round(f.med_loss, 1)))
     if patterns[0] in ("billing_artifact", "demand_surge", "multi_cause"):
         ev.append(evidence(f"ev-cons-{sid}-{day}", "metric",
-                           f"Metered consumption {f.cons:.0f} kL, {(f.cons_ratio - 1) * 100:+.0f}% vs baseline "
-                           f"{f.med_cons:.0f}; inflow {(f.inflow_ratio - 1) * 100:+.1f}%",
+                           f"Metered consumption {f.cons:.0f} kL, {signed_pct((f.cons_ratio - 1) * 100)} vs baseline "
+                           f"{f.med_cons:.0f}; inflow {signed_pct((f.inflow_ratio - 1) * 100, 1)}",
                            "dma_metrics", obs, round(f.cons, 1), round(f.med_cons, 1)))
     if "billing_batch" in f.flags:
         ev.append(evidence(f"ev-flag-{sid}-{day}", "data_quality",
-                           "Row flagged billing_batch: metered volume is a billing-cycle artifact, not a field reading",
+                           "Billing-batch flag on this row: metered volume is a billing-cycle artifact, not a field reading",
                            "dma_metrics", obs))
     cs = f.cusum
     if cs["alarm_now"] or cs["recent_alarm"]:
         ev.append(evidence(f"ev-cusum-{sid}-{day}", "statistic",
-                           f"Night-flow drift (CUSUM) starting {cs['onset']}, alarm since {cs['alarm_date']}",
+                           f"Sustained night-flow shift since {cs['onset']} (CUSUM alarm since {cs['alarm_date']})",
                            "dma_metrics", obs, cs["s"], cs["h"]))
     dq = sorted(set(f.flags) & set(QUALITY))
     if dq:

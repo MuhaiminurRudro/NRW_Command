@@ -242,9 +242,10 @@ def recompute(session: Session, reason: str = "manual", faults: set[str] | None 
     explanations = {}
     for it in queue["items"]:
         d = it["dma_id"]
-        alert_bn, alert_bl = templates_bn.alerts(it, decisions[d].to_dict(), outputs[d], bundle.landmarks, as_of)
-        explanations[d] = {"card_en": templates_en.card(it, ranker, POLICY_VERSION), "alert_bn": alert_bn,
-                           "alert_banglish": alert_bl,
+        alert_bn, alert_bl, alert_en = templates_bn.alerts(it, decisions[d].to_dict(), outputs[d], bundle.landmarks,
+                                                           as_of)
+        explanations[d] = {"card_en": templates_en.card(it, ranker, POLICY_VERSION), "alert_en": alert_en,
+                           "alert_bn": alert_bn, "alert_banglish": alert_bl,
                            "evidence_ids": [e["id"] for e in it["evidence"]]}
     role_status = _role_status(run["roles"], outputs)
     duration_ms = round((time.perf_counter() - start) * 1000, 2)

@@ -112,9 +112,10 @@ try {
   check("drawer title", /Rank #2 · DMA-GUL-014/.test(await text(".drawer-kicker")) && (await text(".drawer-title")) === gul0.dma_name, await text(".drawer-head"));
   check("drawer tabs: Summary, Evidence, Context", JSON.stringify(await page.locator(".drawer-tabs button").allInnerTexts()) === JSON.stringify(["Summary", "Evidence", "Context"]));
   check("summary first: next safe step", /Next safe step[\s\S]*Acoustic survey/.test(await text(".drawer-body")));
-  await page.locator(".card-text").filter({ hasText: "PRIORITY CASE" }).waitFor();
+  await page.locator(".card-text").filter({ hasText: "Confidence in this assessment is" }).waitFor();
   const en = await text(".card-text");
-  check("EN card (§7.6)", /PRIORITY CASE: DMA-GUL-014/.test(en) && /Evidence:/.test(en));
+  check("EN alert in plain language (same facts as Bangla)", /Night flow in .*\(DMA-GUL-014\) is \d+% above normal/.test(en) && /Next safe step:/.test(en), en);
+  check("EN alert has no analyst codes", !/PRIORITY CASE|\[ev-|\bF\d+\b|CUSUM|policy|ranker|hgb|_/.test(en), en);
   check("safe wording: no 'confirmed leak' / 'definitely' / 'proven'", !/confirmed leak|definitely|proven|theft/i.test(en));
   await page.getByRole("tab", { name: "বাংলা" }).click();
   const bn = await text(".card-text");
@@ -143,6 +144,12 @@ try {
   check("alternatives considered with bars", (await count("ul.alts li")) === gul.alternatives_considered.length && (await count(".alt-bar span")) > 0);
   check("no raw codes in alternatives", !/_/.test(await text("ul.alts")));
   check("caveats section", gul.caveats.length === 0 || /Caveats/.test(evidenceText));
+  check("analyst card collapsed by default", (await count("details.analyst-card[open]")) === 0 && (await count("details.analyst-card")) === 1);
+  await page.locator("details.analyst-card summary").click();
+  const card = await text("details.analyst-card .card-text");
+  check("analyst card (§7.6) on demand: case, evidence IDs", /PRIORITY CASE: DMA-GUL-014/.test(card) && /Evidence:/.test(card) && /\[ev-/.test(card), card.slice(0, 80));
+  check("analyst card in monospace", /mono|Consolas/i.test(await page.locator("details.analyst-card .card-text").evaluate((e) => getComputedStyle(e).fontFamily)));
+  check("safe wording in analyst card", !/confirmed leak|definitely|proven|theft/i.test(card));
   await page.getByRole("tab", { name: "Context" }).click();
   await page.locator(".drawer-body", { hasText: "Work orders" }).waitFor();
   const contextText = await text(".drawer-body");

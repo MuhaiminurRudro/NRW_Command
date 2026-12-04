@@ -1,7 +1,9 @@
-"""Bangla (Bangla digits) and Banglish alerts (plan §7.6). Template text only; values come from the decision."""
+"""Short alerts in Bangla (Bangla digits), Banglish and English. All three state the same facts in the same order.
+Template text only; values come from the decision. The longer analyst card is in templates_en.card."""
 from __future__ import annotations
 
 import math
+import re
 
 from app.ml.text import script_ratio
 
@@ -24,6 +26,41 @@ STEP_BL = {
 }
 INTENT_BN = {"no_water": "পানি না পাওয়ার", "low_pressure": "পানির চাপ কম থাকার"}
 INTENT_BL = {"no_water": "pani na pawar", "low_pressure": "pani kom thakar"}
+STEP_EN = {
+    "acoustic_survey": "send a team with an acoustic leak detector to check the pipes before any digging",
+    "verify_reports": "verify the reports (by phone or on site); no digging yet",
+    "data_review": "review the meter and billing data; no field team is needed",
+    "check_feed": "check the pressure sensor data, then an acoustic leak check when a team is available",
+    "monitor": "keep watching; no field team is needed now",
+}
+INTENT_EN = {"no_water": "no water", "low_pressure": "low pressure"}
+REVIEW_BN = "পদক্ষেপ নেওয়ার আগে একজন কর্মকর্তার পর্যালোচনা প্রয়োজন।"
+REVIEW_BL = "Podokkhep newar age ekjon kormokortar porjalochona proyojon."
+REVIEW_EN = "A person must review this before anyone acts on it."
+# Data-quality flags on the latest flow reading (R1 note "latest reading flagged estimated, stale").
+FLAG_EN = {"estimated": "estimated", "stale": "late"}
+FLAG_BN = {"estimated": "আনুমানিক", "stale": "বিলম্বিত"}
+FLAG_BL = {"estimated": "anumanik", "stale": "bilombito"}
+
+
+def flow_caveats(note: str | None) -> tuple[str, str, str]:
+    """Sentences about the latest flow reading (old or flagged), from the R1 note; empty when it is fine."""
+    note = note or ""
+    bn_s, bl_s, en_s = [], [], []
+    age = re.search(r"latest reading is (\d+) h old", note)
+    flags = re.search(r"latest reading flagged ([a-z, ]+)", note)
+    if age:
+        h = int(age.group(1))
+        en_s.append(f"The latest flow reading is {h} hours old.")
+        bn_s.append(f"সর্বশেষ প্রবাহের তথ্য {bn(h)} ঘণ্টা পুরোনো।")
+        bl_s.append(f"Shorbshesh probaher tottho {h} ghonta purono.")
+    if flags:
+        names = [f.strip() for f in flags.group(1).split(",") if f.strip() in FLAG_EN]
+        if names:
+            en_s.append(f"The latest flow reading is marked {' and '.join(FLAG_EN[f] for f in names)}.")
+            bn_s.append(f"সর্বশেষ প্রবাহের রিডিং {' ও '.join(FLAG_BN[f] for f in names)} হিসেবে চিহ্নিত।")
+            bl_s.append(f"Shorbshesh probaher reading {' o '.join(FLAG_BL[f] for f in names)} hishebe chinhito.")
+    return " ".join(bn_s), " ".join(bl_s), " ".join(en_s)
 
 
 def bn(value) -> str:
@@ -43,6 +80,15 @@ def delay_bn(minutes: float) -> str:
 def delay_bl(minutes: float) -> str:
     h, m = _delay_parts(minutes)
     return f"{h} ghonta {m} min" if h else f"{m} min"
+
+
+def delay_en(minutes: float) -> str:
+    h, m = _delay_parts(minutes)
+    return f"{h} h {m} min" if h else f"{m} min"
+
+
+def _n(count: int, word: str) -> str:
+    return f"{count} {word}" + ("" if count == 1 else "s")
 
 
 def landmark_names(landmarks: list[dict], dma_id: str, preferred: str | None) -> tuple[str, str]:
@@ -74,11 +120,13 @@ def _context(item: dict, decision: dict, roles: dict, as_of) -> dict:
         "n_unique": rd.get("unique", 0), "n_raw": rd.get("raw", 0), "hours": hours, "intent": top_intent,
         "landmark": incidents[0].get("landmark") if incidents else None,
         "stale_delay": decision.get("stale_delay_min"),
+        "temporal_note": t.get("note") if t.get("status") != "down" else None,
         "rules": set(item["rules_fired"]),
     }
 
 
-def alerts(item: dict, decision: dict, roles: dict, landmarks: list[dict], as_of) -> tuple[str, str]:
+def alerts(item: dict, decision: dict, roles: dict, landmarks: list[dict], as_of) -> tuple[str, str, str]:
+    """(Bangla, Banglish, English)."""
     c = _context(item, decision, roles, as_of)
     dma = item["dma_id"]
     primary = item["patterns"][0] if item["patterns"] else "normal"
@@ -87,51 +135,75 @@ def alerts(item: dict, decision: dict, roles: dict, landmarks: list[dict], as_of
     lm_bn, lm_en = landmark_names(landmarks, dma, c["landmark"])
     bn_s: list[str] = []
     bl_s: list[str] = []
+    en_s: list[str] = []
+    area = f"{item['dma_name']} ({dma})"
 
     if primary == "report_driven_suspicion":
         bn_s.append(f"{lm_bn} এলাকা থেকে {bn(c['n_raw'])}টি অভিযোগ এসেছে, তবে অনেকগুলো একই অভিযোগের পুনরাবৃত্তি "
                     f"(স্বতন্ত্র {bn(c['n_unique'])}টি)। প্রবাহ ও চাপের তথ্য স্বাভাবিক আছে, এটি যাচাই-প্রয়োজন সন্দেহ।")
         bl_s.append(f"{lm_en} theke {c['n_raw']}ti obhijog esheche, tobe onekgulo eki obhijog er punorabritti "
                     f"(swatantra {c['n_unique']}ti). Probaho o chap er tottho shabhabik, eta jachai-proyojon sondeho.")
+        en_s.append(f"{_n(c['n_raw'], 'report')} came in from the {lm_en} area, but many repeat the same complaint "
+                    f"({c['n_unique']} unique). Flow and pressure readings are normal, so this is a suspicion that "
+                    "needs verification.")
     else:
         if c["n_unique"] and c["hours"]:
             bn_s.append(f"{lm_bn} এলাকায় গত {bn(c['hours'])} ঘণ্টায় {INTENT_BN.get(c['intent'], 'পানি নিয়ে')} "
                         f"{bn(c['n_unique'])}টি অভিযোগ এসেছে।")
             bl_s.append(f"{lm_en} elakay gotto {c['hours']} ghontay {INTENT_BL.get(c['intent'], 'pani niye')} "
                         f"{c['n_unique']}ti obhijog esheche.")
+            en_s.append(f"In the last {_n(c['hours'], 'hour')}, {_n(c['n_unique'], 'report')} of "
+                        f"{INTENT_EN.get(c['intent'], 'water problems')} came in from the {lm_en} area.")
         if primary in ("physical_loss", "multi_cause") and c["nf_pct"] is not None:
             bn_s.append(f"{dma} এলাকায় রাতে পানির প্রবাহ স্বাভাবিকের চেয়ে {bn(c['nf_pct'])}% বেশি।")
             bl_s.append(f"{dma} e raate panir probaho shabhabik er cheye {c['nf_pct']}% beshi.")
+            en_s.append(f"Night flow in {area} is {c['nf_pct']}% above normal.")
             if primary == "multi_cause":
                 bn_s.append(f"চাহিদাও {bn(c['cons_pct'])}% বেড়েছে, তবে চাহিদার অংশ সম্ভাব্য ক্ষতির হিসাবে ধরা হয়নি।")
                 bl_s.append(f"Chahida-o {c['cons_pct']}% bereche, tobe chahidar ongsho shombhabbo khotir hishabe dhora hoyni.")
+                en_s.append(f"Demand is also up {c['cons_pct']}%, but that share is not counted in the suspected loss.")
         elif primary == "billing_artifact":
             bn_s.append(f"{dma} এলাকায় মিটারের হিসাবে হঠাৎ বৃদ্ধি দেখা গেছে, কিন্তু সরবরাহ প্রায় একই আছে; "
                         "এটি সম্ভবত বিলিং তথ্যের ত্রুটি, পানি অপচয়ের প্রমাণ নয়।")
             bl_s.append(f"{dma} e meter er hishabe hothat briddhi, kintu shorboraho prae eki; "
                         "eta shombhoboto billing tottho-r truti, pani opochoyer proman noy.")
+            en_s.append(f"Metered consumption in {area} jumped while supply stayed about the same. This is most likely "
+                        "a billing-data effect, not evidence of water loss.")
         elif primary == "recovering":
             bn_s.append(f"{dma} এলাকায় মেরামতের পর রাতের পানির প্রবাহ স্বাভাবিকের কাছাকাছি ফিরে এসেছে।")
             bl_s.append(f"{dma} e meramot er por raater probaho shabhabik er kachakachi fire esheche.")
+            en_s.append(f"After the repair, night flow in {area} is back near normal.")
         elif primary == "demand_surge":
             bn_s.append(f"{dma} এলাকায় পানির চাহিদা বেড়েছে, তবে রাতের প্রবাহ স্বাভাবিক।")
             bl_s.append(f"{dma} e panir chahida bereche, tobe raater probaho shabhabik.")
+            en_s.append(f"Water demand in {area} is up, but night flow is normal.")
         elif not bn_s:
             bn_s.append(f"{dma} এলাকায় অস্বাভাবিক কিছু দেখা যায়নি।")
             bl_s.append(f"{dma} e oshabhabik kichu dekha jayni.")
+            en_s.append(f"Nothing unusual is showing in {area}.")
 
-    cav_bn, cav_bl = "", ""
+    cav_bn, cav_bl, cav_en = "", "", ""
     if c["stale_delay"] is not None:
         cav_bn = f"পানির চাপ মাপার সেন্সর থেকে তথ্য আসতে {delay_bn(c['stale_delay'])} দেরি হচ্ছে। "
         cav_bl = f"Pressure sensor er data {delay_bl(c['stale_delay'])} deri hocche, "
+        cav_en = f"Data from the pressure sensor is {delay_en(c['stale_delay'])} late. "
     elif "F5" in c["rules"]:
         cav_bn = "পানির চাপ মাপার সেন্সর বন্ধ আছে, তাই চাপের তথ্য ছাড়াই মূল্যায়ন করা হয়েছে। "
         cav_bl = "Pressure sensor bondho, chap er tottho chara mullayon, "
+        cav_en = "The pressure sensor is offline, so this assessment was made without pressure data. "
     elif "F7" in c["rules"]:
         cav_bn = "একটি বিশ্লেষণ অংশ এখন কাজ করছে না। "
         cav_bl = "Ekti bisleshon ongsho ekhon kaj korche na, "
+        cav_en = "One part of the analysis is not working right now. "
+    fl_bn, fl_bl, fl_en = flow_caveats(c["temporal_note"])
+    if fl_bn:
+        cav_bn, cav_bl, cav_en = f"{fl_bn} {cav_bn}", f"{fl_bl} {cav_bl or ''}", f"{fl_en} {cav_en}"
     tail_bn = f"{cav_bn}তাই এই মূল্যায়নের ওপর আস্থা {CONF_BN[band]}। পরবর্তী নিরাপদ পদক্ষেপ হলো {STEP_BN[action]}।"
     tail_bl = f"{cav_bl}tai astha {CONF_BL[band]}. Porer nirapod podokkhep: {STEP_BL[action]}."
-    if not cav_bl:
-        tail_bl = tail_bl[0].upper() + tail_bl[1:]
-    return " ".join(bn_s + [tail_bn]), " ".join(bl_s + [tail_bl])
+    tail_en = f"{cav_en}Confidence in this assessment is {band}. Next safe step: {STEP_EN[action]}."
+    if not cav_bl or cav_bl.endswith(". "):  # the Banglish tail starts a new sentence
+        tail_bl = tail_bl[:len(cav_bl)] + tail_bl[len(cav_bl)].upper() + tail_bl[len(cav_bl) + 1:]
+    review = item.get("review_required", False)
+    return (" ".join(bn_s + [tail_bn] + ([REVIEW_BN] if review else [])),
+            " ".join(bl_s + [tail_bl] + ([REVIEW_BL] if review else [])),
+            " ".join(en_s + [tail_en] + ([REVIEW_EN] if review else [])))

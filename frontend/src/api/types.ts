@@ -177,6 +177,8 @@ export interface Explanation {
   as_of: string;
   dma_id: string;
   card_en: string;
+  /** Short plain-language alert; absent only in snapshots made before it existed. */
+  alert_en?: string;
   alert_bn: string;
   alert_banglish: string;
   evidence_ids: string[];

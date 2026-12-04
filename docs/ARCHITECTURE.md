@@ -46,7 +46,7 @@ After every ingest, scenario replay, reset and clock change, and at startup, `ap
 2. **Fusion** (section 4): rules F1–F9, confidence, review flag, next safe step, caveats, disagreements, alternatives.
 3. **Ranking**: the learned ranker, or the fallback MCDA ranker if the learned one fails (F10).
 4. **Crew suggestion**: an assignment problem over the crews on shift and their free job slots, minus crews already committed on open cases.
-5. **Explanation**: the English case card plus Bangla and Banglish alerts, all templates filled from the decision.
+5. **Explanation**: plain-language alerts in English, Bangla and Banglish (same facts in each) plus the English analyst card with evidence IDs, all templates filled from the decision.
 6. **Snapshot**: the queue is validated against the frozen contract (`app/contracts.py`) and stored in `snapshots`, and also written to `last_snapshot.json` for read-only mode.
 7. **Side effects**:
    - R3 annotations (detected language, resolved DMA, intent, duplicate of, cluster) are saved on the reports;
@@ -168,7 +168,7 @@ All under port 8000 directly, or `/api` through the UI on 8080. OpenAPI docs: `h
 | `GET /healthz` · `GET /readyz` · `GET /metrics` | Liveness · readiness (database + Data_Pack) · Prometheus |
 | `GET /api/system/status` | Clock, ingest status, role and breaker states, ranker, database, versions |
 | `GET /api/queue` | Ranked queue from the latest snapshot (cached; frozen contract) |
-| `GET /api/queue/{dma_id}/explanation` | English card, Bangla and Banglish alerts, fusion decision record |
+| `GET /api/queue/{dma_id}/explanation` | English, Bangla and Banglish alerts, English analyst card, fusion decision record |
 | `GET /api/dma/{dma_id}` | 35-day series with the baseline band, reports, work orders, pressure events, sensors (cached) |
 | `GET /api/map` · `GET /api/crews` | Map layers · crew board |
 | `GET /api/roles` | Live R1–R4 outputs (read-only) |

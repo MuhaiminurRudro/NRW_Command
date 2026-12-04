@@ -121,8 +121,8 @@ Open <http://localhost:8080>. The top bar shows:
    - the confidence ("Needs review" when a person must check);
    - the next safe step.
 2. **Click a row.** The evidence drawer has three tabs:
-   - **Summary:** what to do next and who decides it, why the area ranks where it does, its impact, the alert text in EN / বাংলা / Banglish, and data freshness.
-   - **Evidence:** trend charts against the normal band, the fusion rules applied, disagreements between signals, and alternative explanations.
+   - **Summary:** what to do next and who decides it, why the area ranks where it does, its impact, a plain-language alert in EN / বাংলা / Banglish (the same facts in each, including any doubt about the data), and data freshness.
+   - **Evidence:** trend charts against the normal band, every evidence item with its ID and timestamp, the fusion rules applied, disagreements between signals, alternative explanations, and the full analyst card (collapsed).
    - **Context:** work orders, pressure sensors and citizen reports. Each report shows its language, intent, how it was placed on the map, and whether it is a duplicate.
 3. **Data → Replay** a scenario, for example **B**. Wait for the green notice, go back to the queue and see what changed. **Reset to baseline** undoes all replays.
 4. **Cases → open a case → Assign crew.**
@@ -324,7 +324,7 @@ The full, interactive reference is at <http://localhost:8000/docs>. The main end
 | Endpoint | What it does |
 |---|---|
 | `GET /api/queue` | The ranked queue, from the latest snapshot |
-| `GET /api/queue/{dma_id}/explanation` | English card, Bangla and Banglish alerts, and the fusion decision record |
+| `GET /api/queue/{dma_id}/explanation` | English, Bangla and Banglish alerts, the English analyst card, and the fusion decision record |
 | `GET /api/dma/{dma_id}` | History with the normal band, reports, work orders, pressure events and sensors for one area |
 | `GET /api/map` · `GET /api/crews` | Map layers · crew board with shifts and cases held |
 | `GET /api/roles[?dma_id=]` | Live output of the four roles |

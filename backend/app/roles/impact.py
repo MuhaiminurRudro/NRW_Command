@@ -12,7 +12,7 @@ multiplier = 1 + 0.30*site + 0.15*population + 0.15*sla + 0.10*clip(band_mid / 1
 """
 from __future__ import annotations
 
-from app.roles.base import RoleOutput, clip, evidence
+from app.roles.base import RoleOutput, clip, evidence, sla_phrase
 from app.roles.data import DataBundle
 from app.roles.geo import haversine_m
 
@@ -79,7 +79,7 @@ def assess(bundle: DataBundle, dma_id: str, temporal: RoleOutput | None, reports
             sla_urgency, sla_wo = urgency, (wo["wo_id"], left)
     if sla_wo:
         ev.append(evidence(f"ev-sla-{sla_wo[0].removeprefix('WO-')}", "work_order",
-                           f"{sla_wo[0]} SLA {sla_wo[1]:.0f} h left", "work_orders", None, round(sla_wo[1], 1), 120.0))
+                           f"{sla_wo[0]} {sla_phrase(sla_wo[1])}", "work_orders", None, round(sla_wo[1], 1), 120.0))
 
     band, mid = loss_band(temporal)
     if band:

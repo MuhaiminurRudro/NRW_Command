@@ -282,16 +282,20 @@ def analyze(bundle: DataBundle, models: ModelBundle | None) -> ReportAnalysis:
             place = Counter(x["landmark"] for x in rows if x["landmark"]).most_common(1)
             place_txt = f" near {place[0][0]}" if place else ""
             ts0, ts1 = datetime.fromisoformat(rows[0]["ts"][:-1]), datetime.fromisoformat(rows[-1]["ts"][:-1])
-            ch_txt = ", ".join(f"{k} {v}" for k, v in ch.most_common())
+            ch_txt = ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in ch.most_common())
             incident_rows.append({"incident_id": cid, "report_ids": [x["report_id"] for x in rows],
                                   "unique_ids": [x["report_id"] for x in u], "raw": len(rows), "unique": len(u),
                                   "explicit_duplicates": explicit, "similar_duplicates": similar,
                                   "channels": dict(ch), "intents": dict(Counter(x["intent"] for x in u)),
                                   "start": rows[0]["ts"], "end": rows[-1]["ts"], "point": point,
                                   "landmark": place[0][0] if place else None})
-            ev.append(evidence(f"ev-rc-{dma_id.removeprefix('DMA-')}-{n:02d}", "reports",
-                               f"{len(u)} unique report(s) in {_span_text(ts0, ts1)}{place_txt} "
-                               f"({len(rows)} raw, {len(rows) - len(u)} duplicate); channels: {ch_txt}",
+            dups = len(rows) - len(u)
+            if len(rows) == 1:
+                rc_txt = f"1 report{place_txt} ({ch_txt.rsplit(' ', 1)[0]})"
+            else:
+                rc_txt = (f"{len(rows)} reports in {_span_text(ts0, ts1)}{place_txt}: {len(u)} unique, {dups} "
+                          f"duplicate{'' if dups == 1 else 's'}; channels: {ch_txt}")
+            ev.append(evidence(f"ev-rc-{dma_id.removeprefix('DMA-')}-{n:02d}", "reports", rc_txt,
                                "citizen_reports", rows[-1]["ts"], len(u), None))
         corrected = sum(1 for a in mine if a["language_corrected"])
         langs = Counter(a["detected_language"] for a in mine)

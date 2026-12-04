@@ -14,7 +14,7 @@ from datetime import datetime
 
 from app.ml.features import latest_features
 from app.ml.training import ModelBundle
-from app.roles.base import RoleOutput, clip, evidence
+from app.roles.base import RoleOutput, clip, evidence, signed_pct, sla_phrase
 from app.roles.data import DataBundle
 from app.timeutil import dhaka_str, iso_z
 
@@ -60,7 +60,7 @@ def pressure_component(bundle: DataBundle, dma_id: str, at: datetime) -> tuple[f
         when = f"{_hhmm(e['ts_start'])}-{_hhmm(e['ts_end'])} ({e['ts_end']:%d %b})" if ended else \
             f"since {_hhmm(e['ts_start'])} (ongoing)"
         ev.append(evidence(f"ev-pe-{e['event_id'].removeprefix('PE-')}", "pressure",
-                           f"Pressure event {e['event_id']} {e['severity']}, {e['pressure_kpa']:.0f} kPa {when}",
+                           f"Pressure event {e['event_id']}: {e['severity']} severity, {e['pressure_kpa']:.0f} kPa, {when}",
                            "pressure_events", iso_z(e["ts_start"]), e["pressure_kpa"], NOMINAL_KPA))
     return best, ev
 
@@ -76,9 +76,10 @@ def work_order_component(bundle: DataBundle, dma_id: str) -> tuple[float, list[d
         urgency = 0.0 if sla_left is None else clip(1 - sla_left / 120)
         value = WO_BASE[wo["type"]] + 0.3 * min(age_d / 14, 1.0) + 0.2 * urgency
         best = max(best, value)
-        sla_txt = "" if sla_left is None else f", SLA {sla_left:.0f} h left"
+        sla_txt = "" if sla_left is None else f", {sla_phrase(sla_left)}"
         ev.append(evidence(f"ev-wo-{wo['wo_id'].removeprefix('WO-')}", "work_order",
-                           f"{wo['wo_id']} {wo['type']} {wo['status']} {age_d:.1f} d{sla_txt}",
+                           f"{wo['wo_id']} ({wo['type'].replace('_', ' ')}): {wo['status'].replace('_', ' ')}, "
+                           f"raised {age_d:.1f} days ago{sla_txt}",
                            "work_orders", iso_z(wo["opened_at"]), round(age_d, 2), None))
     return clip(best), ev
 
@@ -137,7 +138,7 @@ def assess(bundle: DataBundle, dma_id: str, models: ModelBundle | None) -> RoleO
             share_ev.append(evidence(
                 f"ev-share-{dma_id.removeprefix('DMA-')}-{day}", "statistic",
                 f"Night-flow share of daily inflow {feats.share:.2f} vs baseline {feats.med_share:.2f} "
-                f"({(feats.share_ratio - 1) * 100:+.0f}%)", "dma_metrics",
+                f"({signed_pct((feats.share_ratio - 1) * 100)})", "dma_metrics",
                 feats.target_ts.strftime("%Y-%m-%dT%H:%M:%SZ"), round(feats.share, 4), round(feats.med_share, 4)))
 
     parts = {"pressure": p_score, "work_orders": wo_score, "learned": learned}
