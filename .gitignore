@@ -1,21 +1,47 @@
+# Only what someone needs to clone, run and test the project is tracked.
+# Everything else (private notes, editor settings, environments, build output, run results) stays local.
+
+# Private planning and progress notes: a separate private repo lives in this folder
+private/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code local settings
+.claude/
+
 # Local environments and caches
 .venv/
+venv/
 wheels/
 __pycache__/
 *.pyc
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
 node_modules/
 frontend/dist/
+*.tsbuildinfo
 
-# Runtime data and secrets
+# Runtime data, logs and secrets (.env.example is the template and is tracked)
 .env
+.env.*
+!.env.example
 *.db
 *.db-wal
 *.db-shm
+*.log
 backend/var/
 e2e/results/
 
-# Provided archive duplicates and macOS metadata
+# Provided archive duplicate and macOS metadata
 Data_Pack.zip
 Data_Pack/__MACOSX/
-.DS_Store

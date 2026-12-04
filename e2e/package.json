@@ -14,7 +14,8 @@
     "wording": "node safe_wording.mjs",
     "shots": "node screenshots.mjs",
     "demo": "node demo_rehearsal.mjs",
-    "realtime": "node realtime.mjs"
+    "realtime": "node realtime.mjs",
+    "sweep": "node scenario_sweep.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.49.1"

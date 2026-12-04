@@ -152,7 +152,7 @@ The provided tagged rows and the holdout are kept for evaluation. That is why th
 ## 8. Data quality handling at ingest
 
 Every provided file is validated against the **provided** JSON schemas (Draft 2020-12, with format checking).
-The traps found in the pack and how they are handled are listed in `PLAN.md` §2.3 (T1–T19). The important ones:
+The pack has traps (numbered T1–T19 in our build notes). The important ones and how they are handled:
 - `data_quality_flags` is pipe-separated text in CSV but a list in the schema, so it is split (T1).
 - The literal text `null` means empty (T2).
 - Wrong `language` labels on three reports: the original label is kept and a detected label added (T3).

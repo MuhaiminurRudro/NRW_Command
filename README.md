@@ -5,7 +5,6 @@ feeds, work orders and citizen reports into a ranked, explainable investigation 
 It never dispatches crews, changes billing or controls valves.
 
 > Status: Phases 0–9 complete: load-tested, verified on a clean deploy, documented, and the three demos rehearsed in a real browser (see [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)).
-> See [PLAN.md](PLAN.md) for the build plan and [PROGRESS.md](PROGRESS.md) for the log.
 
 ## Prerequisites
 
@@ -95,7 +94,7 @@ A work-order closure ingested through the platform (Scenario E) closes the linke
 
 ## Operator UI
 
-<http://localhost:8080> (readable at 1366×768). The design principles are in [docs/UI_DESIGN.md](docs/UI_DESIGN.md): one question per screen, details on demand, colour only for meaning, plain words, problems shown and normality hidden.
+<http://localhost:8080> (readable at 1366×768). Its design principles: one question per screen, details on demand, colour only for meaning, plain words, problems shown and normality hidden.
 
 **Top bar.** The five tabs; a **health indicator** ("All systems normal", or the most important problem first, e.g. "R2 unavailable ⚡", "Database read-only"). Click it for the clock (Dhaka + UTC), data ingest, the four roles with circuit breakers, the ranking model, the database and versions. Then "As of … Dhaka" and the **Acting as** switcher, which sets the role for every request.
 
@@ -175,6 +174,8 @@ npm run ui-a11y       # 1024x768, 1280x720, 1366x768, 1920x1080 (no sideways scr
 npm run wording       # no verdict words on any rendered screen (baseline + every scenario); a connection-review
                       #   work order shows as "category only, not a finding" and does not change the ranking
 npm run shots         # screenshot tour of every screen (no assertions) -> e2e/results/ui_*.png
+npm run sweep         # scenarios A, D, E and the holdout replayed by clicks: clock, queue rows, drawer tabs, and the
+                      #   case closed by a work order in E (stepper marks skipped steps)
 npm run realtime      # an untouched viewer window updates by itself (no reload) when another user replays, assigns or
                       #   switches a fault, and when the CLI changes data; prints the delay for each (UI polls every 5 s)
 npm run demo          # docs/DEMO_SCRIPT.md click by click (demos B, C, B+C), checks each step, times it
@@ -190,7 +191,6 @@ Set `CHROME_PATH` if Chrome is not in a standard location, `HEADED=1` to watch t
 | [docs/DATA_NOTE.md](docs/DATA_NOTE.md) | Where every row comes from (original, generated, scenario, holdout), the generator, the holdout fill rule, assumptions, limitations |
 | [docs/RESPONSIBLE_DESIGN.md](docs/RESPONSIBLE_DESIGN.md) | What the system never does, when a human must review, safe wording, personal data, known false positives |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | The three live demos (B, C, B+C) step by step: exact clicks, what to point at, what to say, recovery tips |
-| [docs/UI_DESIGN.md](docs/UI_DESIGN.md) | Operator UI principles and layout |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | Role metrics on real and generated data, ranking quality, ablation (every role changes the ranking); reproduce with `docker compose exec api python -m app.evaluation` |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, data flow, the four roles, fusion rules, cases, resilience, API (with diagrams) |
 | [loadtest/RESULTS.md](loadtest/RESULTS.md) | Load test method and results |

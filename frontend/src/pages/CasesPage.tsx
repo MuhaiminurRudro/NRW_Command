@@ -113,17 +113,32 @@ function CaseList({ status }: { status: string | null }) {
 
 const FLOW: CaseStatus[] = ["new", "assigned", "acknowledged", "in_progress", "resolved", "closed"];
 
-/** Where the case is in its life: new → assigned → acknowledged → in progress → resolved → closed. */
-function Stepper({ status }: { status: CaseStatus }) {
+/**
+ * Where the case is in its life: new → assigned → acknowledged → in progress → resolved → closed.
+ * A step is ticked only if the audit trail shows the case was in it. A case can jump ahead (a work order closes it,
+ * or an analyst marks it a false positive), and the steps it never passed through are shown as skipped, so the
+ * stepper never suggests that someone assigned or acknowledged a case when nobody did.
+ */
+function Stepper({ status, audit }: { status: CaseStatus; audit: { from_status: string | null; to_status: string | null }[] }) {
   const at = status === "escalated" ? 1 : FLOW.indexOf(status);
+  const reached = new Set<string>([status, ...audit.flatMap((a) => [a.from_status ?? "", a.to_status ?? ""])]);
   return (
     <ol className="stepper" aria-label="Case progress">
       {FLOW.map((s, i) => {
-        const cls = i < at || (status === "closed" && i === at) ? "done" : i === at ? "current" : "";
+        const passed = i < at || (status === "closed" && i === at);
+        const skipped = passed && !reached.has(s);
+        const cls = skipped ? "skipped" : passed ? "done" : i === at ? "current" : "";
+        const label = status === "escalated" && i === at ? "Escalated" : s.replace("_", " ").replace(/^./, (c) => c.toUpperCase());
         return (
-          <li key={s} className={`${cls} ${status === "escalated" && i === at ? "alert" : ""}`} aria-current={i === at ? "step" : undefined}>
-            <span className="num">{i < at || (status === "closed" && i === at) ? "✓" : i + 1}</span>
-            {status === "escalated" && i === at ? "Escalated" : s.replace("_", " ").replace(/^./, (c) => c.toUpperCase())}
+          <li
+            key={s}
+            className={`${cls} ${status === "escalated" && i === at ? "alert" : ""}`}
+            aria-current={i === at ? "step" : undefined}
+            title={skipped ? "Skipped: the case never passed through this step (see the audit timeline)" : undefined}
+          >
+            <span className="num">{skipped ? "–" : passed ? "✓" : i + 1}</span>
+            {label}
+            {skipped && <span className="skip-tag">skipped</span>}
           </li>
         );
       })}
@@ -177,7 +192,7 @@ function CaseDetailView({ caseId, items }: { caseId: string; items: QueueItem[] 
               <ExportLink format="json" caseId={c.case_id} />
             </div>
           </div>
-          <Stepper status={c.status} />
+          <Stepper status={c.status} audit={c.audit} />
 
           <div className="case-detail">
             <div>

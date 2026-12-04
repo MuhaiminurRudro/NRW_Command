@@ -1,5 +1,5 @@
 /* NRW Command: calm, minimal control-room UI. Readable on a 1366x768 projector.
-   Principles (docs/UI_DESIGN.md): neutral surfaces, colour only for meaning, plain words, details on demand. */
+   Principles: neutral surfaces, colour only for meaning, plain words, details on demand. */
 :root {
   --bg: #f6f7f9;
   --surface: #ffffff;
@@ -289,6 +289,9 @@ tr.applied .letter { background: var(--ok); color: #fff; }
 .stepper li.current { color: var(--ink); font-weight: 650; }
 .stepper li.current .num { border-color: var(--accent); color: var(--accent); }
 .stepper li.alert .num { border-color: var(--bad); color: var(--bad); }
+.stepper li.skipped { color: var(--faint); }
+.stepper li.skipped .num { border-style: dashed; color: var(--faint); }
+.stepper .skip-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--faint); border: 1px dashed var(--line-2); border-radius: 4px; padding: 0 4px; }
 .case-detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
 .case-detail .panel { margin: 0 0 16px; }
 dl.facts { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; margin: 0; font-size: 13px; }
