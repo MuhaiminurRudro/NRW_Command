@@ -15,6 +15,9 @@ services:
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       SEED_ON_START: ${SEED_ON_START:-true}
       FAULTS: ${FAULTS:-}
+      ROLE_TIMEOUT_S: ${ROLE_TIMEOUT_S:-5}
+      BREAKER_THRESHOLD: ${BREAKER_THRESHOLD:-3}
+      BREAKER_COOLDOWN_S: ${BREAKER_COOLDOWN_S:-30}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       - ./Data_Pack/Data_Pack:/data:ro
@@ -56,6 +59,7 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_USERS_DEFAULT_THEME: light
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/nrw-overview.json
     volumes:
       - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
     ports:

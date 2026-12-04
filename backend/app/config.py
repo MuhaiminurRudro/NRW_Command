@@ -11,6 +11,15 @@ from app.timeutil import parse_utc
 
 DEFAULT_AS_OF = "2025-12-01T18:30:00Z"
 KNOWN_FAULTS = {"temporal", "hydraulic", "reports", "impact", "ranker", "db"}
+# "<name>" switches a component off; "<name>:error" makes it raise; "<name>:slow" makes it exceed its timeout.
+FAULT_MODES = {"error", "slow"}
+
+
+def valid_fault(token: str) -> bool:
+    name, _, mode = token.partition(":")
+    if name not in KNOWN_FAULTS:
+        return False
+    return not mode or (mode in FAULT_MODES and name != "db")
 
 
 class Settings(BaseSettings):
@@ -24,6 +33,9 @@ class Settings(BaseSettings):
     seed_on_start: bool = True
     faults: str = ""
     log_level: str = "INFO"
+    role_timeout_s: float = 5.0  # a role (or the ranker) slower than this is treated as failed
+    breaker_threshold: int = 3  # consecutive failures before a breaker opens
+    breaker_cooldown_s: float = 30.0  # first wait before a half-open trial (doubles on each failed trial)
 
     @field_validator("as_of")
     @classmethod
@@ -34,9 +46,10 @@ class Settings(BaseSettings):
     @field_validator("faults")
     @classmethod
     def _valid_faults(cls, value: str) -> str:
-        unknown = {f for f in _split(value) if f not in KNOWN_FAULTS}
+        unknown = {f for f in _split(value) if not valid_fault(f)}
         if unknown:
-            raise ValueError(f"unknown FAULTS {sorted(unknown)}; allowed {sorted(KNOWN_FAULTS)}")
+            raise ValueError(f"unknown FAULTS {sorted(unknown)}; allowed {sorted(KNOWN_FAULTS)}, "
+                             f"optionally with :error or :slow (not for db)")
         return value
 
     @property

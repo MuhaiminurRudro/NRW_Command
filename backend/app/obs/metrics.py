@@ -33,3 +33,10 @@ CASE_TRANSITIONS = Counter(
     "nrw_case_transitions_total", "Case status transitions", ["from_status", "to_status"], registry=REGISTRY
 )
 SNAPSHOT_AGE = Gauge("nrw_snapshot_age_seconds", "Age of the served queue snapshot", registry=REGISTRY)
+CIRCUIT_OPEN = Gauge(
+    "nrw_circuit_open", "1 while a circuit breaker is open (role, ranker or db)", ["name"], registry=REGISTRY
+)
+DB_READ_ONLY = Gauge("nrw_db_read_only", "1 while the API serves cached data because the database failed",
+                     registry=REGISTRY)
+CACHE_SERVED = Counter("nrw_cached_responses_total", "Responses served from the read-only cache", ["route"],
+                       registry=REGISTRY)

@@ -51,7 +51,12 @@ export function hasLiveDataIssue(item: QueueItem): boolean {
 
 export function pressureState(item: QueueItem, asOf: string): { text: string; level: Level } {
   const h = item.factors.find((f) => f.role === "hydraulic");
-  if (h?.status === "down") return { text: "pressure offline", level: "bad" };
+  // Down because the sensor feed is offline (F5) vs because the R2 role itself is unavailable (F7).
+  if (h?.status === "down") {
+    return /Pressure feed .* offline/.test(h.note ?? "")
+      ? { text: "pressure offline", level: "bad" }
+      : { text: "R2 unavailable", level: "bad" };
+  }
   if (h?.frozen_at) return { text: `pressure stale ${ageFrom(asOf, h.frozen_at)}`, level: "warn" };
   if (noPressureSensor(item)) return { text: "no pressure sensor", level: "na" };
   return { text: `pressure ${ageFrom(asOf, item.data_as_of["pressure"])}`, level: "ok" };
@@ -92,3 +97,33 @@ export const ROLE_SHORT: Record<string, string> = {
   reports: "R3 Reports",
   impact: "R4 Impact",
 };
+
+/** One-line meaning of each fusion rule (backend app/fusion/policy.py, policy fusion-1.0.0). */
+export const RULE_LABEL: Record<string, string> = {
+  F1: "Corroboration: two or more roles agree on fresh data, so evidence is boosted (x1.15).",
+  F2: "Reports only: citizen reports without metric or pressure support. Verify first; confidence capped at 0.50.",
+  F3: "Billing artifact: the consumption spike is a billing-cycle effect, so the temporal score is zeroed.",
+  F4: "Stale feed: inputs frozen at the last live reading; confidence capped at 0.74 (never high).",
+  F5: "Sensor offline: hydraulic role excluded for this DMA; confidence capped at 0.44.",
+  F6: "Multi-cause: demand rise and suspected physical loss separated; demand is not counted as loss.",
+  F7: "Role unavailable: weights renormalised over the remaining roles; confidence x0.8 per missing role.",
+  F8: "Recovering: a work order closed recently and the metrics are back near baseline.",
+  F9: "Unresolved reports: reports whose DMA could not be resolved count toward no DMA and need review.",
+  F10: "Fallback ranker (MCDA) in use: every item needs manual review; confidence capped at 0.74.",
+};
+
+export const CASE_ACTION_LABEL: Record<string, string> = {
+  assign: "Assign crew",
+  acknowledge: "Acknowledge",
+  start: "Start work",
+  resolve: "Resolve",
+  close: "Close (verified)",
+  false_positive: "Mark false positive",
+  escalate: "Escalate",
+  open: "Opened",
+  wo_closed: "Closed by work order",
+  wo_update: "Work order updated",
+};
+
+export const FALSE_POSITIVE_REASONS = ["billing_artifact", "demand_surge", "report_noise", "sensor_fault", "other"];
+export const RESOLUTION_CODES = ["leak_repaired", "no_leak_found", "sensor_fixed", "meter_issue", "referred", "other"];

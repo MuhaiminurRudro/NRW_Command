@@ -587,51 +587,53 @@ Every role runs inside a wrapper that applies a timeout, catches exceptions and 
 
 ### Phase 6 — Operator UI (T+0:30 → 5:15, Track C)
 
-- [ ] **6.1 App shell and system bar.**
+- [x] **6.1 App shell and system bar.**
   - Clock in Dhaka time and UTC; global ingest status (`ok`, `degraded`, `down`).
   - Health pill for each role (R1–R4), ranker mode, policy version.
   - **Role switcher:** Coordinator, Crew lead or NRW analyst. It sets `X-Actor` and `X-Actor-Role`; this is a documented demo simplification with no real authentication.
-- [ ] **6.2 Ranked queue.**
+- [x] **6.2 Ranked queue.**
   - Columns: rank, DMA, pattern chips, a **stacked factor bar** (R1/R2/R3 contributions × impact), confidence badge, `REVIEW REQUIRED` badge, data age with a stale clock icon, crew recommendation, case status.
-- [ ] **6.3 Evidence drawer.** Includes:
+- [x] **6.3 Evidence drawer.** Includes:
   - the §7.6 card
   - NF and loss sparklines with the baseline band
   - evidence list with IDs and source timestamps
   - **Disagreements**, **Alternatives considered** (hypothesis probabilities), **Humans decide**, **Caveats**
   - the rule IDs that fired
   - an EN / বাংলা / Banglish toggle for the alert
-- [ ] **6.4 Map** (react-leaflet).
+- [x] **6.4 Map** (react-leaflet).
   - DMA polygons (generated ones are dashed and labelled "approximate"), coloured by fused priority.
   - Critical sites with 400 m circles; report clusters; markers for unresolved reports.
   - If tiles fail to load (no internet), show the polygons only.
-- [ ] **6.5 Cases.**
+- [x] **6.5 Cases.**
   - Case list, case detail with owner, assignee, next step and status.
   - Action buttons for the current role; audit timeline; export button.
-- [ ] **6.6 Ingest and scenario panel.**
+- [x] **6.6 Ingest and scenario panel.**
   - Replay buttons for A–E, **Reset to baseline**, file upload, last batches, and the rejections table.
-- [ ] **6.7 Admin and faults panel** (needs the admin token).
+- [x] **6.7 Admin and faults panel** (needs the admin token).
   - Switch any role down or up, switch the ranker down, and (stretch) switch the database to read-only.
-- [ ] **6.8 Degraded-state styling and wording.**
+- [x] **6.8 Degraded-state styling and wording.**
   - Stale rows are greyed or hatched, and "High" is never shown on stale data.
   - Assigning an item that needs review opens a confirmation dialog: "Low confidence — human review required. The system will not dispatch automatically."
   - All wording follows §13.
 
 **Done when:** every mandatory UI item is visible without dev tools, and it reads clearly at 1366×768 (projector resolution).
 
+> **Verified 2026-12-04:** every item driven by clicks in real Chrome at 1366×768 against the live stack: `e2e/phase6_ui.mjs` 157/157, `phase6_admin_token.mjs` 14/14, `phase6_map_f9.mjs` 7/7, Phase 5 regression 92/92, 0 unexpected console errors. The 6.7 database read-only switch (stretch, plan 7.6) was shown as "not built" then; it was built and verified in Phase 7.
+
 ---
 
 ### Phase 7 — Resilience and observability (T+4:15 → 5:15, Track A)
 
-- [ ] **7.1 Fault injection.**
+- [x] **7.1 Fault injection.**
   - The `FAULTS` environment variable (e.g. `hydraulic,ranker`) and `POST /api/admin/faults` both work.
   - Role wrappers apply a timeout and a simple circuit breaker.
-- [ ] **7.2 Fallback behaviour** as listed in §6.5.
-- [ ] **7.3 Structured logs** (structlog JSON). Events: `ingest_batch`, `ingest_reject`, `fusion_run`, `fusion_decision` (with rule IDs), `role_down`, `ranker_fallback`, `case_transition`, `wo_sync`.
+- [x] **7.2 Fallback behaviour** as listed in §6.5.
+- [x] **7.3 Structured logs** (structlog JSON). Events: `ingest_batch`, `ingest_reject`, `fusion_run`, `fusion_decision` (with rule IDs), `role_down`, `ranker_fallback`, `case_transition`, `wo_sync`.
   - **PII redaction:**
     - never log full report text; log `report_id` and intent instead
     - mask phone numbers (`01[3-9]\d{8}`, `+880…`) and email addresses
     - round lat/lon to 3 decimal places
-- [ ] **7.4 Prometheus metrics:**
+- [x] **7.4 Prometheus metrics:**
   - `http_request_duration_seconds`, `http_requests_total{status}`
   - `nrw_ingest_rows_total{kind,result}`, `nrw_ingest_rejections_total{kind,reason}`
   - `nrw_fusion_runs_total`, `nrw_fusion_duration_seconds`
@@ -640,7 +642,7 @@ Every role runs inside a wrapper that applies a timeout, catches exceptions and 
   - `nrw_dma_data_age_seconds{dma_id,source}`
   - `nrw_case_transitions_total{from,to}`
   - `nrw_snapshot_age_seconds`
-- [ ] **7.5 Grafana provisioning** (datasource and dashboard JSON). Panels:
+- [x] **7.5 Grafana provisioning** (datasource and dashboard JSON). Panels:
   - request rate and p50/p95 latency
   - error rate
   - ingest accepted vs rejected
@@ -649,10 +651,21 @@ Every role runs inside a wrapper that applies a timeout, catches exceptions and 
   - review-required count
   - case transitions
   - fusion duration
-- [ ] **7.6 (Stretch) Database fault.** If the database fails, serve the last snapshot from memory or a JSON file, show a "read-only, cached at HH:MM" banner, and disable case actions.
+- [x] **7.6 (Stretch) Database fault.** If the database fails, serve the last snapshot from memory or a JSON file, show a "read-only, cached at HH:MM" banner, and disable case actions.
 
 **Done when:** switching the hydraulic role off changes the queue within one refresh and the UI shows the gap; the Grafana dashboard shows live data.
 **Milestone M5.**
+
+> **Verified 2026-12-04:** `e2e/phase7_resilience.mjs` 105/105 in real Chrome against the live stack (0 console errors):
+> - hydraulic off changes the queue at once (F7, "R2 unavailable" in every row);
+> - `hydraulic:error` opens the breaker after 3 failures, and it closes by itself about 30 s after the fault is cleared;
+> - ranker and impact timeouts give F10 and an impact fallback;
+> - database fault: read-only banner, cached queue and case, actions and uploads disabled, 503 on writes, recovery;
+> - `FAULTS=db` at startup serves the snapshot file;
+> - all 8 plan log events present, plus breaker and DB events; no phone, e-mail, report text or 4+-decimal coordinate in the logs;
+> - all 15 Grafana panels return data, and the Database stat shows READ-ONLY during the fault.
+>
+> Case-transition labels are `from_status`/`to_status` (`from` is reserved in Python). Backend 151 tests (12 in `test_resilience.py`).
 
 ---
 

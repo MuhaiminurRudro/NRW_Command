@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_admin
 from app.clock import get_as_of, set_as_of
 from app.config import get_settings
+from app import dbguard, faults, resilience
 from app.db import get_session
 from app.ingest.scenarios import SCENARIOS, applied_scenarios, replay
-from app.fusion.recompute import trigger_recompute
+from app.fusion.recompute import cancel_breaker_trial, trigger_recompute
 from app.ingest.seed import reset_and_seed
 from app.timeutil import iso_z, parse_utc
 
@@ -36,7 +37,45 @@ def replay_scenario(scenario_id: str, session: Session = Depends(get_session)) -
 @router.post("/api/admin/reset", dependencies=[Depends(require_admin)])
 def reset() -> dict:
     seed = reset_and_seed(get_settings().data_dir)
+    cancel_breaker_trial()
+    resilience.reset_all()  # a reset returns to a healthy baseline: no breaker carries over
+    dbguard.clear_cache()
     return {"reset": True, "seed": seed, "recompute": trigger_recompute("reset")}
+
+
+class DbFaultBody(BaseModel):
+    enabled: bool
+
+
+@router.get("/api/admin/db-fault")
+def get_db_fault() -> dict:
+    return dbguard.describe()
+
+
+@router.post("/api/admin/db-fault", dependencies=[Depends(require_admin)])
+def set_db_fault(body: DbFaultBody) -> dict:
+    """Plan 7.6: make every database statement fail (in memory only; no database access here)."""
+    dbguard.set_injected(body.enabled)
+    return dbguard.describe()
+
+
+class FaultsBody(BaseModel):
+    faults: list[str]
+
+
+@router.get("/api/admin/faults")
+def get_faults(session: Session = Depends(get_session)) -> dict:
+    return faults.describe(session)
+
+
+@router.post("/api/admin/faults", dependencies=[Depends(require_admin)])
+def set_faults(body: FaultsBody, session: Session = Depends(get_session)) -> dict:
+    """Replace the runtime fault set (plan 7.1); the queue is recomputed at once so the UI shows the gap."""
+    try:
+        faults.set_runtime_faults(session, {f.strip().lower() for f in body.faults if f.strip()})
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {**faults.describe(session), "recompute": trigger_recompute("faults")}
 
 
 class ClockBody(BaseModel):

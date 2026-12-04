@@ -24,9 +24,11 @@ function crewLine(item: QueueItem): { text: string; tone: string } {
 interface Props {
   items: QueueItem[];
   asOf: string;
+  selected?: string | null;
+  onSelect?: (dma: string) => void;
 }
 
-export function QueueTable({ items, asOf }: Props) {
+export function QueueTable({ items, asOf, selected, onSelect }: Props) {
   if (items.length === 0) {
     return <p className="empty">No items in the queue.</p>;
   }
@@ -62,7 +64,14 @@ export function QueueTable({ items, asOf }: Props) {
           const shownCaveats = item.caveats.slice(0, MAX_CAVEATS);
           const hiddenCaveats = item.caveats.slice(MAX_CAVEATS);
           return (
-            <tr key={item.dma_id} className={degraded ? "row-degraded" : ""}>
+            <tr
+              key={item.dma_id}
+              className={`${degraded ? "row-degraded" : ""} ${onSelect ? "clickable" : ""} ${selected === item.dma_id ? "row-selected" : ""}`}
+              onClick={onSelect ? () => onSelect(item.dma_id) : undefined}
+              onKeyDown={onSelect ? (e) => e.key === "Enter" && onSelect(item.dma_id) : undefined}
+              tabIndex={onSelect ? 0 : undefined}
+              aria-label={onSelect ? `${item.dma_id} rank ${item.rank}, open evidence` : undefined}
+            >
               <td className="rank">{item.rank}</td>
               <td>
                 <div className="dma-id">{item.dma_id}</div>

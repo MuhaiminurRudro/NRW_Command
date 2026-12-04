@@ -6,15 +6,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
-from app import db
-from app.api import cases, health, ingest, queue, recompute, roles, scenarios, system
+from app import db, dbguard, resilience
+from app.api import cases, dma, health, ingest, queue, recompute, roles, scenarios, system
 from app.config import get_settings
 from app.ingest.seed import seed_if_empty
-from app.fusion.recompute import trigger_recompute
+from app.fusion.recompute import cancel_breaker_trial, trigger_recompute
 from app.ml.store import get_models
 from app.state import GLOBAL_INGEST_STATUS, set_value
 from app.obs.logging import configure_logging, get_logger
 from app.obs.metrics import HTTP_LATENCY, HTTP_REQUESTS
+from app.obs.routes import route_template
 from app.versions import APP_VERSION, POLICY_VERSION
 
 _QUIET_PATHS = {"/metrics", "/healthz", "/readyz"}
@@ -27,8 +28,10 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        db.init_engine(settings.db_path)
+        engine = db.init_engine(settings.db_path)
         db.init_db()
+        dbguard.install(engine, settings.db_path.with_name("last_snapshot.json"))
+        resilience.configure(settings.breaker_threshold, settings.breaker_cooldown_s)
         schema_count = len(list((settings.data_dir / "schemas").glob("*.schema.json")))
         log.info(
             "startup",
@@ -55,10 +58,16 @@ def create_app() -> FastAPI:
             except Exception as exc:  # noqa: BLE001 - roles fall back to rule-only scoring
                 log.error("models_warmup_failed", error=repr(exc))
             trigger_recompute("startup")  # fresh snapshot for the current clock and FAULTS
+        if "db" in settings.fault_set:  # after startup, so there is a snapshot to serve read-only
+            dbguard.set_injected(True)
         yield
+        cancel_breaker_trial()
         log.info("shutdown")
 
     app = FastAPI(title="NRW Leak Prioritization Command Platform", version=APP_VERSION, lifespan=lifespan)
+
+    # Registered first, so it runs inside `observe` (which then measures and logs the read-only answers too).
+    app.middleware("http")(dbguard.guard)
 
     @app.middleware("http")
     async def observe(request: Request, call_next):
@@ -72,8 +81,7 @@ def create_app() -> FastAPI:
             return response
         finally:
             elapsed = time.perf_counter() - start
-            route = request.scope.get("route")
-            route_path = getattr(route, "path", "unmatched")
+            route_path = route_template(request)
             HTTP_LATENCY.labels(request.method, route_path).observe(elapsed)
             HTTP_REQUESTS.labels(request.method, route_path, str(status)).inc()
             if request.url.path not in _QUIET_PATHS:
@@ -93,6 +101,7 @@ def create_app() -> FastAPI:
     app.include_router(roles.router)
     app.include_router(recompute.router)
     app.include_router(cases.router)
+    app.include_router(dma.router)
     return app
 
 

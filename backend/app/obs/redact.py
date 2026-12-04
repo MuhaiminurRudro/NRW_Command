@@ -34,3 +34,29 @@ def redact_row(row: dict[str, Any]) -> dict[str, Any]:
         else:
             out[key] = value
     return out
+
+
+# Keys whose string value is free text from citizens or operators: logged as a length only.
+_FREE_TEXT_KEYS = {"text", "notes", "note", "body_text", "report_text"}
+
+
+def _scrub(value: Any, key: str | None = None, depth: int = 0) -> Any:
+    if depth > 4:
+        return value
+    if key in _COORD_FIELDS and isinstance(value, (int, float)) and not isinstance(value, bool):
+        return round(float(value), 3)
+    if isinstance(value, str):
+        if key in _FREE_TEXT_KEYS:
+            return f"[redacted {len(value)} chars]"
+        return _EMAIL.sub("[email]", _PHONE.sub("[phone]", value))
+    if isinstance(value, dict):
+        return {k: _scrub(v, k, depth + 1) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_scrub(v, None, depth + 1) for v in value]
+    return value
+
+
+def redact_log_event(_logger: Any, _method: str, event_dict: dict) -> dict:
+    """structlog processor (plan 7.3): every log line, whoever wrote it. Free-text fields become a length,
+    phone numbers and e-mail addresses are masked anywhere (also inside error messages), lat/lon -> 3 dp."""
+    return {k: (v if k in ("ts", "level") else _scrub(v, k)) for k, v in event_dict.items()}

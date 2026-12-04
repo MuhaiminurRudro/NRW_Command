@@ -46,13 +46,15 @@ export async function launch() {
   fs.mkdirSync(OUT, { recursive: true });
   const executablePath = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
   const browser = await chromium.launch(
-    executablePath ? { executablePath, headless: process.env.HEADED ? false : true } : { channel: "chrome" },
+    // HEADED=1 shows the window; SLOWMO=<ms> slows every action so a person can follow it live.
+    { ...(executablePath ? { executablePath } : { channel: "chrome" }), headless: !process.env.HEADED, slowMo: Number(process.env.SLOWMO || 0) },
   );
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
   const page = await context.newPage();
   const consoleErrors = [];
   page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && consoleErrors.push(`console: ${m.text()}`));
+  // The resource URL is kept so a failed load says which request failed (and on which page).
+  page.on("console", (m) => m.type() === "error" && consoleErrors.push(`console: ${m.text()} [${m.location()?.url ?? "?"} on ${page.url()}]`));
   console.log(`browser: Chrome ${browser.version()}`);
   return { browser, page, consoleErrors };
 }

@@ -91,10 +91,16 @@ def seed_if_empty(data_dir: Path) -> dict | None:
 
 
 def reset_and_seed(data_dir: Path) -> dict:
-    """Drop every table, recreate, reset the clock and reload baseline + generated history."""
+    """Clear every table, reset the clock and reload baseline + generated history.
+
+    Rows are deleted in one transaction instead of dropping the tables: requests that arrive during a reset
+    (the UI polls every 5 s) then see an empty database ("no snapshot yet"), never "no such table" (HTTP 500).
+    """
     engine = db.get_engine()
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
+    Base.metadata.create_all(engine)  # no-op unless a table is missing
+    with engine.begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):  # children before parents
+            conn.execute(table.delete())
     with db.new_session() as session:
         reset_as_of(session)
         summary = seed_all(session, data_dir)

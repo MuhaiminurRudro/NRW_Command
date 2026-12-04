@@ -7,7 +7,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from app.clock import get_as_of
-from app.config import get_settings
+from app.faults import active_faults
 from app.ml.store import get_models
 from app.ml.training import ModelBundle
 from app.obs.logging import get_logger
@@ -27,7 +27,7 @@ def run_roles(session: Session, as_of: datetime | None = None, faults: set[str] 
     """Run every role. `models` may be injected (tests); otherwise loaded or trained via the store."""
     start = time.perf_counter()
     as_of = as_of or get_as_of(session)
-    faults = get_settings().fault_set if faults is None else faults
+    faults = active_faults(session) if faults is None else faults
     bundle: DataBundle = load_bundle(session, as_of)
     if models is None:
         try:

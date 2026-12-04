@@ -20,7 +20,7 @@ export function FactorBar({ factors }: { factors: Factor[] }) {
         {signal.map((f) =>
           f.status === "down" ? (
             <span key={f.role} className="seg seg-down">
-              {f.role[0].toUpperCase()} down
+              {ROLE_SHORT[f.role].split(" ")[0]} unavailable
             </span>
           ) : (
             <span

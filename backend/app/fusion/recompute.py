@@ -12,6 +12,7 @@ from __future__ import annotations
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import datetime
 
 from sqlalchemy import delete, select
@@ -19,9 +20,9 @@ from sqlalchemy.orm import Session
 
 from app import db
 from app.clock import get_as_of
-from app.config import get_settings
 from app.contracts import QueueResponse
 from app.explain import templates_bn, templates_en
+from app.faults import active_faults, mode_of
 from app.fusion.policy import FusionDecision, apply_fallback_ranker, fuse, mcda_priority
 from app.cases import service as cases
 from app.ml.store import get_models
@@ -30,6 +31,8 @@ from app.obs.logging import get_logger
 from app.obs.metrics import DMA_DATA_AGE, FUSION_DURATION, FUSION_RUNS, RANKER_FALLBACK, REVIEW_REQUIRED, SNAPSHOT_AGE
 from app.ranking import learned
 from app.ranking.crew_optimizer import ACTION_CREW, recommend
+from app.resilience import breaker, next_retry_s
+from app.roles.base import injected
 from app.roles.pipeline import ROLE_ORDER, run_roles
 from app.state import GLOBAL_INGEST_STATUS, get_value
 from app.timeutil import iso_z, parse_utc, utcnow
@@ -47,12 +50,20 @@ _pending = threading.Event()
 
 
 def _rank(decisions: dict[str, FusionDecision], outputs: dict, models, faults: set[str]) -> tuple[str, dict, str | None]:
-    """Return (ranker name, {dma: (priority, p_actionable)}, fallback reason)."""
+    """Return (ranker name, {dma: (priority, p_actionable)}, fallback reason).
+
+    The learned ranker runs behind a timeout and a circuit breaker; any failure means rule F10 (MCDA fallback,
+    every item REVIEW REQUIRED, confidence capped).
+    """
+    mode = mode_of(faults, "ranker")
+    br = breaker("ranker")
     reason = None
-    if "ranker" in faults:
+    if mode == "down":
         reason = "fault_injected"
     elif models is None or getattr(models, "ranker", None) is None:
         reason = "model_unavailable"
+    elif not br.allow():
+        reason = f"circuit_open ({br.last_error}; next trial in about {br.retry_in_s():.0f}s)"
     if reason is None:
         ids = sorted(decisions)
         rows = []
@@ -63,7 +74,9 @@ def _rank(decisions: dict[str, FusionDecision], outputs: dict, models, faults: s
                                             primary, dec.scores["hydraulic"], dec.scores["reports"]))
         pool = ThreadPoolExecutor(max_workers=1)
         try:
-            probs = pool.submit(learned.predict, models.ranker, rows).result(timeout=RANKER_TIMEOUT_S)
+            call = injected(lambda: learned.predict(models.ranker, rows), mode, RANKER_TIMEOUT_S)
+            probs = pool.submit(call).result(timeout=RANKER_TIMEOUT_S)
+            br.success()
             # D24: priority = 100 * evidence * impact * (0.15 + 0.85 * P(actionable)). P gates 85% of the
             # priority (it saturates near 1 for every clear leak on this small history); the fused evidence
             # keeps signal strength in the ordering, and non-actionable items keep a small, ordered residual.
@@ -71,10 +84,13 @@ def _rank(decisions: dict[str, FusionDecision], outputs: dict, models, faults: s
                                                               decisions[d].impact_multiplier), round(p, 4))
                                          for d, p in zip(ids, probs)}, None
         except Exception as exc:  # noqa: BLE001 - includes timeout
-            reason = f"error: {type(exc).__name__}"
-            log.error("ranker_failed", error=repr(exc))
+            kind = "timeout" if isinstance(exc, FutureTimeout) else type(exc).__name__
+            br.failure(kind)
+            reason = f"error: {kind}"
+            log.error("ranker_failed", error=repr(exc), breaker=br.state)
         finally:
             pool.shutdown(wait=False)
+    log.warning("ranker_fallback", reason=reason, ranker=learned.FALLBACK_NAME, breaker=br.state)
     for dec in decisions.values():
         apply_fallback_ranker(dec)
     return learned.FALLBACK_NAME, {d: (mcda_priority(dec), None) for d, dec in decisions.items()}, reason
@@ -199,7 +215,7 @@ def _role_status(info: dict, outputs: dict) -> dict:
 
 def recompute(session: Session, reason: str = "manual", faults: set[str] | None = None) -> dict:
     start = time.perf_counter()
-    faults = get_settings().fault_set if faults is None else faults
+    faults = active_faults(session) if faults is None else faults
     as_of = get_as_of(session)
     models = None
     try:
@@ -239,6 +255,10 @@ def recompute(session: Session, reason: str = "manual", faults: set[str] | None 
         "fusion": {d: {**dec.to_dict(), "priority": priorities[d][0], "p_actionable": priorities[d][1]}
                    for d, dec in decisions.items()},
         "crew": crew, "unresolved_reports": run["unresolved_reports"],
+        # For the map (plan 6.4): where the in-window reports are, and which incident cluster they belong to.
+        "report_points": [{k: a.get(k) for k in ("report_id", "resolved_dma_id", "cluster_id", "point", "intent",
+                                                 "dedup_of", "channel", "ts")}
+                          for a in run["reports"] if a.get("in_window")],
         "reason": reason, "duration_ms": duration_ms,
     }
     snap = Snapshot(as_of=as_of, policy_version=POLICY_VERSION, ranker=ranker, payload=payload)
@@ -282,8 +302,21 @@ def recompute(session: Session, reason: str = "manual", faults: set[str] | None 
     REVIEW_REQUIRED.set(sum(1 for it in queue["items"] if it["review_required"]))
     SNAPSHOT_AGE.set(0)
     _data_age_metrics(queue["items"], as_of)
+    _remember_for_read_only(session)
     return {"snapshot_id": snap.id, "as_of": iso_z(as_of), "ranker": ranker, "duration_ms": duration_ms,
             "top": [it["dma_id"] for it in queue["items"][:3]], "cases_opened": opened}
+
+
+def _remember_for_read_only(session: Session) -> None:
+    """Keep the queue and status as the API would serve them, for read-only mode (plan 7.6). Never raises."""
+    from app import dbguard  # local imports: these API modules import this one indirectly
+    from app.api.queue import get_queue
+    from app.api.system import system_status
+
+    try:
+        dbguard.remember_snapshot(get_queue(session).model_dump(mode="json"), system_status(session))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("remember_snapshot_failed", error=repr(exc))
 
 
 def trigger_recompute(reason: str) -> dict:
@@ -303,7 +336,36 @@ def trigger_recompute(reason: str) -> dict:
                 log.error("fusion_run_failed", reason=reason, error=repr(exc))
                 return {"error": repr(exc), "reason": reason}
             if not _pending.is_set():
+                _schedule_breaker_trial()
                 return result
             reason = "coalesced"
     finally:
         _lock.release()
+
+
+# Recomputes are event-driven, so an open breaker would otherwise wait for the next data change. Schedule one
+# run for when the earliest breaker allows its half-open trial: recovery then shows without anyone acting.
+_trial_timer: threading.Timer | None = None
+_trial_lock = threading.Lock()
+
+
+def _schedule_breaker_trial() -> None:
+    global _trial_timer
+    wait = next_retry_s()
+    if wait is None:
+        return
+    with _trial_lock:
+        if _trial_timer is not None and _trial_timer.is_alive():
+            return
+        _trial_timer = threading.Timer(wait + 0.5, trigger_recompute, args=("breaker_trial",))
+        _trial_timer.daemon = True
+        _trial_timer.start()
+    log.info("breaker_trial_scheduled", in_s=round(wait + 0.5, 1))
+
+
+def cancel_breaker_trial() -> None:
+    global _trial_timer
+    with _trial_lock:
+        if _trial_timer is not None:
+            _trial_timer.cancel()
+            _trial_timer = None

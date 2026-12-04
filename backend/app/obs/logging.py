@@ -7,6 +7,8 @@ import sys
 
 import structlog
 
+from app.obs.redact import redact_log_event
+
 
 class _LazyStream:
     """Resolves sys.stdout / sys.stderr at write time (survives stream swaps, e.g. test capture)."""
@@ -32,6 +34,7 @@ def configure_logging(level: str = "INFO", stream: str = "stdout") -> None:
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", utc=True, key="ts"),
             structlog.processors.format_exc_info,
+            redact_log_event,  # last before rendering, so tracebacks and bound context are scrubbed too
             structlog.processors.JSONRenderer(serializer=json.dumps, ensure_ascii=False),
         ],
         wrapper_class=structlog.make_filtering_bound_logger(numeric),
