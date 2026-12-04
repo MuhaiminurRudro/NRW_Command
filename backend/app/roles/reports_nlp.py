@@ -179,7 +179,11 @@ def annotate(bundle: DataBundle, models: ModelBundle | None) -> list[dict]:
     ann: dict[str, dict] = {}
     for r in reports:
         loc = resolve(r, gaz, bundle.dmas)
-        intent, intent_conf = classify_intent(gaz.strip_places(r["text"]), models)
+        if r.get("reported_intent") in INTENT_W:  # the citizen picked the problem type on the web form
+            intent, intent_conf, intent_source = r["reported_intent"], 1.0, "citizen"
+        else:
+            intent, intent_conf = classify_intent(gaz.strip_places(r["text"]), models)
+            intent_source = "model"
         detected = detect_language(r["text"])
         age_h = (bundle.as_of - r["ts"]).total_seconds() / 3600
         ann[r["report_id"]] = {
@@ -188,6 +192,7 @@ def annotate(bundle: DataBundle, models: ModelBundle | None) -> list[dict]:
             "language_corrected": detected != r["language"], "resolved_dma_id": loc["dma_id"],
             "resolution_method": loc["method"], "needs_review": loc["needs_review"], "review_reason": loc["reason"],
             "point": list(loc["point"]) if loc["point"] else None, "intent": intent, "intent_confidence": intent_conf,
+            "intent_source": intent_source,
             "dedup_of": None, "dup_type": None, "cluster_id": None, "age_h": round(age_h, 2),
             "in_window": 0 <= age_h <= WINDOW_H,
         }
@@ -211,6 +216,10 @@ def annotate(bundle: DataBundle, models: ModelBundle | None) -> list[dict]:
                 p = ann[prev["report_id"]]
                 if r["ts"] - prev["ts"] > DEDUP_WINDOW:
                     break
+                # Two web-form reports share the form's wording for the problem type, so similar text does not mean
+                # one copied the other; they are still grouped into the same incident below.
+                if r.get("reported_intent") and prev.get("reported_intent"):
+                    continue
                 if p["dedup_of"] is None and p["resolved_dma_id"] == a["resolved_dma_id"] and sims[i, j] >= DEDUP_COSINE:
                     a["dedup_of"], a["dup_type"] = prev["report_id"], "similar"
                     a["similarity"] = round(float(sims[i, j]), 3)

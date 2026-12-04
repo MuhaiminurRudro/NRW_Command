@@ -36,7 +36,8 @@ stores where each row came from (`source`) and in which ingest batch ([DATA_NOTE
 - A bad row never stops the batch. Each row is validated on its own, and rejected rows go to `ingest_rejections` with a fixed reason code (`below_minimum`, `invalid_format`, `invalid_enum`, `invalid_type`, `missing_required`, `unknown_dma`, `unknown_wo`, `would_overwrite_original`).
 - Validation uses the **provided** JSON schemas, with `date-time` format checking switched on, plus the checks the schemas cannot express: is the `dma_id` in the master list, and would the row overwrite an original row?
 - `ground_truth_tag` goes to `validation_labels` and is removed from the data row (trap T9).
-- Ways in: startup seeding (empty database), UI upload, `POST /api/ingest/{kind}`, scenario replay, and the CLI (`python -m app.cli`).
+- Ways in: startup seeding (empty database), UI upload, `POST /api/ingest/{kind}`, scenario replay, the CLI (`python -m app.cli`), and the public citizen form (`POST /api/citizen/reports`, `app/citizen.py`), which sends one `citizen_reports` row per complaint (channel `app`, source `citizen_web`) and then triggers a recompute.
+- Schema changes: `create_all` creates missing tables only, so columns added after the first release (`citizen_reports.reported_intent`) are added at startup by `db._add_missing_columns()`, additive and idempotent.
 
 ### 2.2 Recompute pipeline
 
@@ -56,7 +57,16 @@ After every ingest, scenario replay, reset and clock change, and at startup, `ap
 A run takes 150–400 ms. Triggers that arrive while a run is in progress are merged into one more run (D23).
 `GET /api/queue` only reads the latest snapshot. It never runs the models.
 
-### 2.3 Read path
+### 2.3 Simulator (read-only "what if")
+
+`POST /api/simulate` (`app/simulate.py`) takes per-area changes and runs the **same** roles, fusion, ranker, crew
+suggestion and templates on an in-memory copy of the data:
+- The live inputs are loaded once per snapshot (keyed by snapshot id, creation time and crew commitments) and reused.
+- The changes are applied to the copy as raw inputs: flow rows (night flow, demand, billing, late or flagged rows), a pressure sensor and an ongoing pressure event, a work order, generated citizen reports in English, Bangla and Banglish, population and a critical site.
+- The pipeline then runs in **isolated mode** (`run_roles_on_bundle(..., isolated=True)`, `build_queue(..., isolated=True)`): no circuit breakers, no metrics, no snapshot, no events, no cases, no database writes. A part switched off in the simulator is reported as down, exactly as in production.
+- Two runs at most at once; a run takes about 0.2 s. With no changes the simulated queue equals the live queue.
+
+### 2.4 Read path
 
 ![Read path](img/05_read_path.png)
 
@@ -75,7 +85,7 @@ timestamp), `data_as_of`, `note`. The roles never read `validation_labels`; a te
 |---|---|---|---|
 | **R1 Flow anomalies** (temporal) | Is this DMA's water balance unusual, and how? | Rules on the 28-day baseline (night-flow ratio, loss z-score, consumption and inflow ratios, CUSUM on night flow) give the pattern. A LogisticRegression trained on the generated history gives class probabilities, and an IsolationForest gives an anomaly score. Without models it runs rules-only, with lower confidence. | `dma_metrics`, data-quality flags |
 | **R2 Pressure + work orders** (hydraulic) | Is there physical stress on the network? | Pressure events (severity, recency, kPa below a 150 kPa reference); open suspected-leak and pressure-survey work orders (age, SLA urgency); a small LogisticRegression on the night-flow share of inflow. A stale feed freezes the inputs at the last live time (degraded); an offline feed makes the role `down` for that DMA only. | `pressure_events`, `sensors`, `work_orders` |
-| **R3 Citizen reports** (NLP) | What are people reporting, and how much does it add up to? | Normalise → detect language (script ratio + Banglish lexicon, fixes wrong labels) → resolve DMA (hint → gazetteer → point-in-polygon → needs review; a bare "Mirpur" is never guessed) → intent (TF-IDF character 2–5-grams + LogisticRegression, negation-aware) → duplicates (explicit, or near-identical text within 30 min) → incidents (same DMA, compatible intent, 2-hour window; catches cross-language duplicates). The score is a credibility-weighted count that discounts duplicates and social-only floods. | `citizen_reports`, landmark gazetteer, polygons |
+| **R3 Citizen reports** (NLP) | What are people reporting, and how much does it add up to? | Normalise → detect language (script ratio + Banglish lexicon, fixes wrong labels) → resolve DMA (hint → gazetteer → point-in-polygon → needs review; a bare "Mirpur" is never guessed) → intent (TF-IDF character 2–5-grams + LogisticRegression, negation-aware; a problem type the citizen picked on the web form is used as is) → duplicates (explicit, or near-identical text within 30 min; two web-form reports are not compared, as they share the form's wording) → incidents (same DMA, compatible intent, 2-hour window; catches cross-language duplicates). The score is a credibility-weighted count that discounts duplicates and social-only floods. | `citizen_reports`, landmark gazetteer, polygons |
 | **R4 Impact** | Who is affected, and how much water is plausibly being lost? | Critical sites within 400 m (hospital 1.0, clinic 0.8, school 0.6), population, SLA urgency of open work orders, and a suspected-loss band (kL/day, only for physical-loss patterns, net of demand). Output is a multiplier: `1 + 0.30·site + 0.15·population + 0.15·SLA + 0.10·loss band`. | `critical_sites`, `dma`, `work_orders`, R1 |
 
 R1 patterns: `physical_loss`, `billing_artifact`, `demand_surge`, `multi_cause` (loss and demand together), `recovering`,
@@ -176,6 +186,8 @@ All under port 8000 directly, or `/api` through the UI on 8080. OpenAPI docs: `h
 | `GET /api/ingest/kinds` · `POST /api/ingest/{kind}` | Upload kinds · upload a CSV or JSON file |
 | `GET /api/ingest/batches` · `GET /api/ingest/rejections` | Recent batches · rejected rows with reasons |
 | `GET /api/scenarios` · `POST /api/scenarios/{id}/replay` | Scenarios A–E and holdout · replay one |
+| `GET /api/simulate/inputs` · `POST /api/simulate` | Live slider values per area · read-only what-if run (section 2.3) |
+| `GET /api/citizen/areas` · `POST /api/citizen/reports` · `GET /api/citizen/reports/{ref}` | Public, anonymous citizen form: areas · complaint (rate-limited per device) · status by reference |
 | `GET /api/cases` · `POST /api/cases` · `GET /api/cases/stats` | List · open manually · counts and false-positive reasons |
 | `GET /api/cases/{id}` · `POST /api/cases/{id}/transition` | Detail with audit and allowed actions · act on a case |
 | `GET /api/audit/export?format=csv\|json` | Audit trail download |
@@ -199,6 +211,8 @@ Admin endpoints need `X-Admin-Token` when `ADMIN_TOKEN` is set (D7).
 | `backend/app/cases/` | state machine and case service |
 | `backend/app/api/` | FastAPI routers |
 | `backend/app/obs/` | logging and redaction, metrics |
+| `backend/app/simulate.py` | read-only what-if simulator (section 2.3) |
+| `backend/app/citizen.py` | public citizen complaint form: validation, stored text, per-device limit, status lookup |
 | `backend/app/resilience.py` · `dbguard.py` · `faults.py` · `readcache.py` | breakers · read-only mode · fault injection · response cache |
 | `frontend/src/` | React UI (`pages/`, `components/`, `format.ts` for plain-language labels) |
 | `e2e/` | Chrome end-to-end suites |

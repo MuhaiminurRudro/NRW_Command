@@ -50,6 +50,21 @@ def init_db() -> None:
     from app import models  # noqa: F401  (register tables)
 
     Base.metadata.create_all(get_engine())
+    _add_missing_columns()
+
+
+# Columns added after the first release. `create_all` creates missing tables but never alters an existing one, so a
+# database kept in the volume from an older version gets these added here (additive and idempotent; no data change).
+_ADDED_COLUMNS = {"citizen_reports": {"reported_intent": "VARCHAR(24)"}}
+
+
+def _add_missing_columns() -> None:
+    with get_engine().begin() as conn:
+        for table, columns in _ADDED_COLUMNS.items():
+            have = {row[1] for row in conn.exec_driver_sql(f"PRAGMA table_info({table})")}
+            for name, sql_type in columns.items():
+                if name not in have:
+                    conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}")
 
 
 def get_engine() -> Engine:

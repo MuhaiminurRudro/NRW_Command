@@ -219,6 +219,7 @@ export interface DmaDetail {
     cluster_id: string | null;
     needs_review: boolean;
     source: string;
+    reported_intent: string | null;
   }[];
   work_orders: {
     wo_id: string;
@@ -374,4 +375,137 @@ export interface TransitionBody {
   override_reason?: string;
   resolution_code?: string;
   reason_code?: string;
+}
+
+// ------------------------------------------------------------------ what-if simulator (/api/simulate)
+
+export type SensorState = "live" | "late" | "offline" | "none";
+export type Severity = "none" | "low" | "medium" | "high";
+export type ReportIntent = "no_water" | "low_pressure" | "visible_leak" | "dirty_water";
+export type SiteType = "none" | "school" | "clinic" | "hospital";
+export type SwitchablePart = "temporal" | "hydraulic" | "reports" | "impact" | "ranker";
+
+/** Changes to one area. A field left out keeps the live data. */
+export interface AreaChange {
+  leak_pct?: number;
+  leak_days?: number;
+  demand_pct?: number;
+  billing_pct?: number;
+  billing_flag?: boolean;
+  data_delay_days?: number;
+  reading_flags?: ("estimated" | "stale")[];
+  sensor?: SensorState;
+  sensor_delay_min?: number;
+  pressure_event?: Severity;
+  work_order?: "none" | "open";
+  wo_sla_hours?: number;
+  wo_age_days?: number;
+  reports_add?: number;
+  reports_duplicate_pct?: number;
+  reports_social_pct?: number;
+  reports_intent?: ReportIntent;
+  reports_hours?: number;
+  reports_replace_live?: boolean;
+  population?: number;
+  critical_site?: SiteType;
+}
+
+/** The live value behind every slider (what the engine sees now). */
+export interface SimAreaInputs {
+  name: string;
+  landmark: string | null;
+  has_sensor: boolean;
+  flow: {
+    leak_pct: number;
+    leak_days: number;
+    night_flow_kl_h: number;
+    normal_night_flow_kl_h: number;
+    consumption_pct: number;
+    supply_pct: number;
+    billing_flag: boolean;
+    reading_flags: string[];
+    latest_reading: string;
+    reading_age_h: number;
+    pattern: string | null;
+  } | null;
+  pressure: { sensor: SensorState; sensor_id: string | null; sensor_delay_min: number | null; pressure_event: Severity };
+  work_order: { wo_id: string; type: string; status: string; sla_hours: number | null; age_days: number } | null;
+  reports: { raw: number; unique: number; social_pct: number; intent: string | null };
+  impact: { population: number; critical_site: SiteType; sites: string[] };
+}
+
+export interface SimView {
+  ranker: string;
+  fallback_reason: string | null;
+  items: QueueItem[];
+  explanations: Record<string, { alert_en: string; alert_bn: string; alert_banglish: string }>;
+  role_status: Record<string, string[]>;
+}
+
+export interface SimInputs {
+  snapshot_id: number;
+  as_of: string;
+  areas: Record<string, SimAreaInputs>;
+  baseline: SimView;
+}
+
+export interface SimRequest {
+  changes: Record<string, AreaChange>;
+  switched_off: SwitchablePart[];
+}
+
+export interface SimResult {
+  snapshot_id: number;
+  as_of: string;
+  baseline: SimView;
+  simulated: SimView;
+  duration_ms: number;
+}
+
+// ---------------------------------------------------------------- citizen complaint form (public)
+
+export type CitizenProblem = "no_water" | "low_pressure" | "visible_leak" | "dirty_water" | "waterlogging" | "other";
+export type CitizenLang = "bn" | "en";
+
+export interface CitizenArea {
+  dma_id: string;
+  name_en: string;
+  name_bn: string;
+}
+
+export interface CitizenAreas {
+  areas: CitizenArea[];
+  details_max: number;
+  landmark_max: number;
+}
+
+export interface CitizenComplaint {
+  area: string | null;
+  problem: CitizenProblem;
+  details: string | null;
+  landmark: string | null;
+  lang: CitizenLang;
+}
+
+export type CitizenStage =
+  | "processing"
+  | "unplaced"
+  | "recorded"
+  | "under_review"
+  | "crew_assigned"
+  | "work_done"
+  | "closed";
+
+export interface CitizenStatus {
+  reference: string;
+  received_at: string;
+  received_at_dhaka: string;
+  problem: CitizenProblem | null;
+  area: CitizenArea | null;
+  area_from: string | null;
+  stage: CitizenStage;
+  repeat_of_earlier: boolean;
+  updated_at: string | null;
+  updated_at_dhaka: string | null;
+  read_only?: { cached_at: string; cached_at_dhaka: string } | null;
 }

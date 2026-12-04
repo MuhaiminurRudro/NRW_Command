@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.cases import state_machine as sm
 from app.clock import get_as_of
-from app.models import Case, CaseAudit, Crew, Event, WorkOrder
+from app.models import Case, CaseAudit, CitizenReport, Crew, Event, WorkOrder
 from app.obs.logging import get_logger
 from app.obs.metrics import CASE_TRANSITIONS
 from app.ranking.crew_optimizer import ACTION_CREW, crew_status_at
@@ -253,8 +253,13 @@ def manual_open(session: Session, dma_id: str, *, actor: str, role: str, note: s
         raise sm.TransitionError(404, "unknown_dma", f"{dma_id} is not in the current queue")
     open_wos = [w.wo_id for w in session.scalars(select(WorkOrder).where(WorkOrder.dma_id == dma_id))
                 if (w.status or "").lower() not in WO_CLOSED_STATUSES]
-    case = open_case(session, dma_id, actor=actor, role=role, at=get_as_of(session), snapshot_id=snapshot_id,
-                     item=item, reasons=["opened manually"], linked_wo_ids=open_wos, linked_report_ids=[], note=note)
+    as_of = get_as_of(session)
+    # The reports placed in this area, as an automatically opened case links them (newest first, capped).
+    reports = list(session.scalars(select(CitizenReport.report_id)
+                                   .where(CitizenReport.resolved_dma_id == dma_id, CitizenReport.ts <= as_of)
+                                   .order_by(CitizenReport.ts.desc()).limit(MAX_LINKED_REPORTS)))
+    case = open_case(session, dma_id, actor=actor, role=role, at=as_of, snapshot_id=snapshot_id,
+                     item=item, reasons=["opened manually"], linked_wo_ids=open_wos, linked_report_ids=reports, note=note)
     session.commit()
     return case
 

@@ -18,6 +18,7 @@ Every stored row has a `source` column, and every ingest is recorded as a batch 
 | `scenario_a` … `scenario_e` | The provided scenario bundles, loaded only when replayed (section 3) | 0 until a replay | Only by a reset |
 | `holdout` | The provided partial holdout rows, completed by a documented rule (section 5) | 0 until a replay | Only by a reset |
 | `upload` | Files uploaded in the UI or via `POST /api/ingest/{kind}` | 0 | — |
+| `citizen_web` | Complaints sent through the public citizen form (`/report`), channel `app`, with the problem type the person picked in `reported_intent` | 0 | Only by a reset |
 
 The counts above were read from the running database (`dma_metrics`: 295 generated + 17 original).
 `POST /api/admin/reset` returns to exactly this state.

@@ -70,6 +70,7 @@ optional DMA hint and optional coordinates. All IDs are synthetic. Still, free t
 |---|---|
 | **Logs** | One structlog processor, applied last, scrubs every log line, including tracebacks: report text is never logged (`[redacted N chars]`); Bangladeshi phone numbers (`01[3-9]…`, `+880…`) become `[phone]`; e-mail addresses become `[email]`; latitude / longitude are rounded to 3 decimals (about 100 m). Tested by `test_redaction` / `test_logs_are_redacted`, and end to end by `phase7` with a fixture report containing a phone number and an e-mail address. |
 | **Metrics** | Prometheus labels are limited to role, route, method, status, ingest kind, reason code, case status and DMA ID. No text, no coordinates. |
+| **Citizen form** (`/report`) | Anonymous by design: no name, phone, address or account fields (extra fields are refused). The page asks people not to type personal details. The client address is used only in memory, as a salted hash, to limit each device to 5 reports in 10 minutes; it is never written to the database or logs. The log line for a complaint has its reference, problem type and area, not its text. |
 | **Operator screens** | Report text is shown in full inside the tool, because the control room needs it to call back and verify. |
 | **Audit** | Records the actor name and role, the action, the reason and the note, so every decision can be traced to a person. Exports are CSV / JSON for the utility's own records. |
 
@@ -81,6 +82,7 @@ optional DMA hint and optional coordinates. All IDs are synthetic. Still, free t
 | Hot-weather demand | Consumption and inflow up together, night flow flat | Pattern `demand_surge`, not a loss signal; when a leak is also present the narrative names both | generated history; Scenario D (MDP-007) |
 | Report flood | Many duplicate or social-media reports, metrics flat | Two-level de-duplication (same text, then same incident), F2 cap, "verify reports" | Scenario B (DHN-003: 10 reports → 6 unique → 1 incident) |
 | Stale or offline sensor | Frozen pressure readings | F4 / F5, caveat with the delay, confidence capped, "check feed" | Scenario C (GUL-014, MDP-007) |
+| Many web-form reports | Several people press the same problem type for one area | Each counts (web-form reports are not marked as copies of one another), but they form one incident and a report-only signal is capped by F2 with "verify reports"; 5 reports per device per 10 min | `npm run citizen` |
 | Ambiguous place name | "Mirpur" fits two areas | Marked "needs review", never guessed | baseline reports |
 | Repaired leak | Night flow back to baseline | Pattern `recovering`, case closed by the work-order update, rank drops | Scenario E (GUL-014) |
 
@@ -90,4 +92,6 @@ optional DMA hint and optional coordinates. All IDs are synthetic. Still, free t
 - **The demo has no real authentication.** The role switcher sets the role header on every request. The API checks the role for each action, but does not check *which* crew a crew lead belongs to (open item O16). A real deployment needs a single sign-on in front of the API.
 - **The intent classifier is small** (127 seed lines) and handles Bangla, English and Banglish only as well as that seed allows. Report-driven items always go to verification first, so a misread report costs a phone call, not a crew trip.
 - **Confidence is a rule-based score,** not a probability that a leak exists. It reflects data freshness and quality, agreement between roles, history length, and the caps in section 2.
+- **The citizen form's device limit is simple.** It counts per network address in memory (reset on restart), so people behind one address share a limit and a determined sender can change address. Rule F2 and human review are the real safeguard against a report flood.
+- **What a citizen is told is coarse on purpose:** the stage of the area's latest case, not its notes, crew or audit trail.
 - **Six of eight area boundaries are approximate** and drawn dashed on the map.

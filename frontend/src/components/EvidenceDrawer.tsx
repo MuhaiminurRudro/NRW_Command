@@ -385,9 +385,12 @@ export function EvidenceDrawer({ item, asOf, snapshotId, onClose }: Props) {
                         <li key={r.report_id} className={r.dedup_of ? "dup" : ""}>
                           <span lang={r.detected_language === "bn" ? "bn" : undefined}>{r.text}</span>
                           <div className="muted small">
-                            {r.report_id} · {r.channel} · {dhaka(r.ts)} · {r.detected_language ?? r.language}
+                            {r.source === "citizen_web" && <span className="tag tag-web">web form</span>}
+                            {r.report_id} · {r.source === "citizen_web" ? "citizen web form" : r.channel} · {dhaka(r.ts)} ·{" "}
+                            {r.detected_language ?? r.language}
                             {r.detected_language && r.language && r.detected_language !== r.language ? ` (file said ${r.language})` : ""} · intent{" "}
                             {r.intent ?? "—"}
+                            {r.reported_intent && r.reported_intent === r.intent ? " (chosen by the citizen)" : ""}
                             {r.resolution_method ? ` · ${locatedBy(r.resolution_method)}` : ""}
                             {r.dedup_of ? ` · duplicate of ${r.dedup_of}` : ""}
                             {r.cluster_id ? ` · ${r.cluster_id}` : ""}

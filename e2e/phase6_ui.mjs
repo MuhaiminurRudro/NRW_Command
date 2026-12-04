@@ -62,7 +62,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector("table.queue tbody tr");
   const navLinks = await page.getByRole("navigation", { name: "Sections" }).getByRole("link").allInnerTexts();
-  check("5 nav tabs", JSON.stringify(navLinks) === JSON.stringify(["Queue", "Map", "Cases", "Data", "Admin"]), JSON.stringify(navLinks));
+  check("6 nav tabs", JSON.stringify(navLinks) === JSON.stringify(["Queue", "Map", "Cases", "Data", "Simulator", "Admin"]), JSON.stringify(navLinks));
   const clock = await text(".clock");
   check("top bar clock in Dhaka", /AS OF\s*2025-12-02 00:30 Dhaka/i.test(clock), clock);
   check("one health indicator: 'All systems normal'", /All systems normal/.test(await text(".health-btn")));
@@ -242,7 +242,9 @@ try {
   await actBtn("Close (verified)").click();
   await page.locator(".action-form button[type=submit]").click();
   await notice(/case is now closed/, "close via UI");
-  check("closed case: no buttons for coordinator", /No actions for your role/.test(await text(".case-detail")) || (await count(".action-buttons button")) === 0);
+  // The notice comes from the POST response; the case view updates on its refetch a moment later.
+  await waitFor(async () => /No actions for your role/.test(await text(".case-detail")) || (await count(".action-buttons button")) === 0,
+    "closed case: no buttons for coordinator", 10000);
   await waitFor(async () => (await count(".stepper li.done")) === 6, "stepper: all 6 steps done after close");
   const tl = await page.locator("ol.timeline li").count();
   check("timeline: open, assign, acknowledge, start, resolve, close", tl === 6, `got ${tl}`);

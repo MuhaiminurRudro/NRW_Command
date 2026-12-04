@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     role_timeout_s: float = 5.0  # a role (or the ranker) slower than this is treated as failed
     breaker_threshold: int = 3  # consecutive failures before a breaker opens
     breaker_cooldown_s: float = 30.0  # first wait before a half-open trial (doubles on each failed trial)
+    citizen_rate_limit: int = 5  # citizen complaint form: reports allowed per device per window
+    citizen_rate_window_s: float = 600.0
 
     @field_validator("as_of")
     @classmethod

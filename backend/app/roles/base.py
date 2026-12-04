@@ -76,6 +76,27 @@ def injected(fn: Callable[[], Any], mode: str | None, timeout_s: float) -> Calla
     return fn
 
 
+def run_role_isolated(name: str, version: str, dma_ids: list[str], fn: Callable[[], dict[str, RoleOutput]],
+                      faults: set[str], timeout_s: float | None = None) -> tuple[dict[str, RoleOutput], dict]:
+    """Run one role for a what-if simulation: same outputs, but no breaker, no metrics and no fault modes.
+
+    A role named in `faults` is switched off (status "down" for every DMA), exactly as fusion sees a role that
+    is down in production; the live breakers and Prometheus gauges are never touched.
+    """
+    if name in faults:
+        return ({d: RoleOutput.down(name, d, version, "switched off in the simulator") for d in dma_ids},
+                {"status": "down", "reason": "switched_off", "duration_ms": 0.0})
+    start = time.perf_counter()
+    try:
+        outputs, info = fn(), {"status": "ok", "reason": None}
+    except Exception as exc:  # noqa: BLE001
+        log.warning("simulated_role_failed", role=name, error=repr(exc))
+        outputs = {d: RoleOutput.down(name, d, version, "role failed in the simulation") for d in dma_ids}
+        info = {"status": "down", "reason": "exception"}
+    info["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
+    return outputs, info
+
+
 def run_role(name: str, version: str, dma_ids: list[str], fn: Callable[[], dict[str, RoleOutput]],
              faults: set[str], timeout_s: float | None = None) -> tuple[dict[str, RoleOutput], dict]:
     """Run one role with fault injection, a timeout, exception isolation and a circuit breaker.

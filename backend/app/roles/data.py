@@ -96,7 +96,7 @@ def load_bundle(session: Session, as_of: datetime, dma_id: str | None = None) ->
             sensors=sensors, pressure_events=pressure, work_orders=wos, reports=[], sites=[], crews=[], landmarks=[],
         )
     reports = [_row(r, ["report_id", "ts", "channel", "text", "language", "landmark", "dma_id_hint", "lat", "lon",
-                        "duplicate_of", "source"])
+                        "duplicate_of", "source", "reported_intent"])
                for r in session.scalars(select(CitizenReport).where(CitizenReport.ts <= as_of).order_by(CitizenReport.ts))]
     sites = [_row(s, ["site_id", "name", "site_type", "dma_id", "lat", "lon"]) for s in session.scalars(select(CriticalSite))]
     crews = [_row(c, ["crew_id", "crew_name", "crew_type", "assignee_role", "shift", "shift_start", "shift_end",

@@ -74,17 +74,17 @@ def _delay_parts(minutes: float) -> tuple[int, int]:
 
 def delay_bn(minutes: float) -> str:
     h, m = _delay_parts(minutes)
-    return f"{bn(h)} ঘণ্টা {bn(m)} মিনিট" if h else f"{bn(m)} মিনিট"
+    return (f"{bn(h)} ঘণ্টা" + (f" {bn(m)} মিনিট" if m else "")) if h else f"{bn(m)} মিনিট"
 
 
 def delay_bl(minutes: float) -> str:
     h, m = _delay_parts(minutes)
-    return f"{h} ghonta {m} min" if h else f"{m} min"
+    return (f"{h} ghonta" + (f" {m} min" if m else "")) if h else f"{m} min"
 
 
 def delay_en(minutes: float) -> str:
     h, m = _delay_parts(minutes)
-    return f"{h} h {m} min" if h else f"{m} min"
+    return (f"{h} h" + (f" {m} min" if m else "")) if h else f"{m} min"
 
 
 def _n(count: int, word: str) -> str:
@@ -121,6 +121,7 @@ def _context(item: dict, decision: dict, roles: dict, as_of) -> dict:
         "landmark": incidents[0].get("landmark") if incidents else None,
         "stale_delay": decision.get("stale_delay_min"),
         "temporal_note": t.get("note") if t.get("status") != "down" else None,
+        "has_sensor": ((roles.get("hydraulic") or {}).get("details") or {}).get("sensor") is not None,
         "rules": set(item["rules_fired"]),
     }
 
@@ -139,13 +140,27 @@ def alerts(item: dict, decision: dict, roles: dict, landmarks: list[dict], as_of
     area = f"{item['dma_name']} ({dma})"
 
     if primary == "report_driven_suspicion":
-        bn_s.append(f"{lm_bn} এলাকা থেকে {bn(c['n_raw'])}টি অভিযোগ এসেছে, তবে অনেকগুলো একই অভিযোগের পুনরাবৃত্তি "
-                    f"(স্বতন্ত্র {bn(c['n_unique'])}টি)। প্রবাহ ও চাপের তথ্য স্বাভাবিক আছে, এটি যাচাই-প্রয়োজন সন্দেহ।")
-        bl_s.append(f"{lm_en} theke {c['n_raw']}ti obhijog esheche, tobe onekgulo eki obhijog er punorabritti "
-                    f"(swatantra {c['n_unique']}ti). Probaho o chap er tottho shabhabik, eta jachai-proyojon sondeho.")
-        en_s.append(f"{_n(c['n_raw'], 'report')} came in from the {lm_en} area, but many repeat the same complaint "
-                    f"({c['n_unique']} unique). Flow and pressure readings are normal, so this is a suspicion that "
-                    "needs verification.")
+        dups = c["n_raw"] - c["n_unique"]
+        if dups > 0:
+            bn_s.append(f"{lm_bn} এলাকা থেকে {bn(c['n_raw'])}টি অভিযোগ এসেছে, তবে এর মধ্যে {bn(dups)}টি আগের "
+                        f"অভিযোগের পুনরাবৃত্তি (স্বতন্ত্র {bn(c['n_unique'])}টি)।")
+            bl_s.append(f"{lm_en} theke {c['n_raw']}ti obhijog esheche, tobe tar moddhe {dups}ti ager obhijog er "
+                        f"punorabritti (swatantra {c['n_unique']}ti).")
+            en_s.append(f"{_n(c['n_raw'], 'report')} came in from the {lm_en} area, but {dups} of them repeat an "
+                        f"earlier complaint ({c['n_unique']} unique).")
+        else:
+            bn_s.append(f"{lm_bn} এলাকা থেকে {bn(c['n_raw'])}টি অভিযোগ এসেছে।")
+            bl_s.append(f"{lm_en} theke {c['n_raw']}ti obhijog esheche.")
+            en_s.append(f"{_n(c['n_raw'], 'report')} came in from the {lm_en} area.")
+        if c["has_sensor"]:
+            bn_s.append("প্রবাহ ও চাপের তথ্য স্বাভাবিক আছে, এটি যাচাই-প্রয়োজন সন্দেহ।")
+            bl_s.append("Probaho o chap er tottho shabhabik, eta jachai-proyojon sondeho.")
+            en_s.append("Flow and pressure readings are normal, so this is a suspicion that needs verification.")
+        else:
+            bn_s.append("প্রবাহের তথ্য স্বাভাবিক আছে (এই এলাকায় চাপ মাপার সেন্সর নেই), এটি যাচাই-প্রয়োজন সন্দেহ।")
+            bl_s.append("Probaho er tottho shabhabik (ei elakay pressure sensor nei), eta jachai-proyojon sondeho.")
+            en_s.append("Flow readings are normal (this area has no pressure sensor), so this is a suspicion that "
+                        "needs verification.")
     else:
         if c["n_unique"] and c["hours"]:
             bn_s.append(f"{lm_bn} এলাকায় গত {bn(c['hours'])} ঘণ্টায় {INTENT_BN.get(c['intent'], 'পানি নিয়ে')} "

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_admin
 from app.clock import get_as_of, set_as_of
 from app.config import get_settings
-from app import dbguard, faults, resilience
+from app import citizen, dbguard, faults, resilience
 from app.db import get_session
 from app.ingest.scenarios import SCENARIOS, applied_scenarios, replay
 from app.fusion.recompute import cancel_breaker_trial, trigger_recompute
@@ -40,6 +40,7 @@ def reset() -> dict:
     cancel_breaker_trial()
     resilience.reset_all()  # a reset returns to a healthy baseline: no breaker carries over
     dbguard.clear_cache()
+    citizen.LIMITER.clear()  # a fresh demo starts with no device over its report limit
     return {"reset": True, "seed": seed, "recompute": trigger_recompute("reset")}
 
 

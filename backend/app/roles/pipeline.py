@@ -12,7 +12,7 @@ from app.ml.store import get_models
 from app.ml.training import ModelBundle
 from app.obs.logging import get_logger
 from app.roles import hydraulic, impact, reports_nlp, temporal
-from app.roles.base import RoleOutput, run_role
+from app.roles.base import RoleOutput, run_role, run_role_isolated
 from app.roles.data import DataBundle, load_bundle
 from app.timeutil import iso_z
 
@@ -34,13 +34,26 @@ def run_roles(session: Session, as_of: datetime | None = None, faults: set[str] 
             models = get_models(session)
         except Exception as exc:  # noqa: BLE001 - roles fall back to rule-only scoring
             log.error("models_unavailable", error=repr(exc))
+    result = run_roles_on_bundle(bundle, models, faults)
+    result["duration_ms"] = round((time.perf_counter() - start) * 1000, 2)
+    log.info("roles_run", as_of=result["as_of"], duration_ms=result["duration_ms"],
+             roles={k: v["status"] for k, v in result["roles"].items()})
+    return result
+
+
+def run_roles_on_bundle(bundle: DataBundle, models: ModelBundle | None, faults: set[str], *,
+                        isolated: bool = False) -> dict:
+    """Run R1-R4 on an already loaded bundle. `isolated` (simulator): no breakers, metrics or fault modes."""
+    start = time.perf_counter()
+    run_role_fn = run_role_isolated if isolated else run_role
+    as_of = bundle.as_of
     ids = bundle.dma_ids
     info: dict[str, dict] = {}
     outputs: dict[str, dict[str, RoleOutput]] = {}
 
-    outputs["temporal"], info["temporal"] = run_role("temporal", temporal.VERSION, ids,
+    outputs["temporal"], info["temporal"] = run_role_fn("temporal", temporal.VERSION, ids,
                                                      lambda: temporal.run(bundle, models), faults)
-    outputs["hydraulic"], info["hydraulic"] = run_role("hydraulic", hydraulic.VERSION, ids,
+    outputs["hydraulic"], info["hydraulic"] = run_role_fn("hydraulic", hydraulic.VERSION, ids,
                                                        lambda: hydraulic.run(bundle, models), faults)
     holder: dict = {}
 
@@ -48,8 +61,8 @@ def run_roles(session: Session, as_of: datetime | None = None, faults: set[str] 
         holder["analysis"] = reports_nlp.analyze(bundle, models)
         return holder["analysis"].outputs
 
-    outputs["reports"], info["reports"] = run_role("reports", reports_nlp.VERSION, ids, _reports, faults)
-    outputs["impact"], info["impact"] = run_role(
+    outputs["reports"], info["reports"] = run_role_fn("reports", reports_nlp.VERSION, ids, _reports, faults)
+    outputs["impact"], info["impact"] = run_role_fn(
         "impact", impact.VERSION, ids, lambda: impact.run(bundle, outputs["temporal"], outputs["reports"]), faults)
 
     for name in ROLE_ORDER:
@@ -68,6 +81,4 @@ def run_roles(session: Session, as_of: datetime | None = None, faults: set[str] 
         "bundle": bundle,
         "duration_ms": round((time.perf_counter() - start) * 1000, 2),
     }
-    log.info("roles_run", as_of=result["as_of"], duration_ms=result["duration_ms"],
-             roles={k: v["status"] for k, v in info.items()})
     return result

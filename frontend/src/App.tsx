@@ -10,6 +10,7 @@ import { CasesPage } from "./pages/CasesPage";
 import { MapPage } from "./pages/MapPage";
 import { DataPage } from "./pages/DataPage";
 import { AdminPage } from "./pages/AdminPage";
+import { SimulatorPage } from "./pages/SimulatorPage";
 import { navigate, setQuery, useLocation } from "./router";
 import { ReadOnlyContext } from "./readOnly";
 
@@ -20,6 +21,7 @@ const TABS: { path: string; label: string }[] = [
   { path: "/map", label: "Map" },
   { path: "/cases", label: "Cases" },
   { path: "/data", label: "Data" },
+  { path: "/simulate", label: "Simulator" },
   { path: "/admin", label: "Admin" },
 ];
 
@@ -141,6 +143,7 @@ export default function App() {
           {tab === "/cases" && <CasesPage key={role} path={loc.path} query={loc.query} items={live?.items ?? []} />}
           {tab === "/data" && <DataPage />}
           {tab === "/admin" && <AdminPage status={status.data} />}
+          {tab === "/simulate" && <SimulatorPage />}
           <p className="footnote">
             Decision support only. The system never dispatches crews, changes billing or controls valves. Every
             assignment is a human decision.

@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 
 from app import db, dbguard, resilience
-from app.api import cases, dma, health, ingest, queue, recompute, roles, scenarios, system
+from app.api import cases, citizen, dma, health, ingest, queue, recompute, roles, scenarios, simulate, system
 from app.config import get_settings
 from app.ingest.seed import seed_if_empty
 from app.fusion.recompute import cancel_breaker_trial, trigger_recompute
@@ -102,6 +102,8 @@ def create_app() -> FastAPI:
     app.include_router(recompute.router)
     app.include_router(cases.router)
     app.include_router(dma.router)
+    app.include_router(simulate.router)
+    app.include_router(citizen.router)
     return app
 
 

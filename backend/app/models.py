@@ -115,6 +115,9 @@ class CitizenReport(Base):
     lat: Mapped[float | None] = mapped_column(Float)
     lon: Mapped[float | None] = mapped_column(Float)
     duplicate_of: Mapped[str | None] = mapped_column(String(24))
+    # Problem type the citizen picked on the web form (no_water, low_pressure, ...). When set, R3 uses it as the
+    # intent instead of guessing from the text: the person's own choice is better information than a classifier.
+    reported_intent: Mapped[str | None] = mapped_column(String(24))
     # Derived by R3 (citizen reports role)
     detected_language: Mapped[str | None] = mapped_column(String(8))
     resolved_dma_id: Mapped[str | None] = mapped_column(String(16))

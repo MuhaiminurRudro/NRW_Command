@@ -77,7 +77,8 @@ def _dma_detail(dma_id: str, session: Session) -> dict:
         "reports": [{"report_id": r.report_id, "ts": iso_z(r.ts), "channel": r.channel, "text": r.text,
                      "language": r.language, "detected_language": r.detected_language, "intent": r.intent,
                      "resolution_method": r.resolution_method, "dedup_of": r.dedup_of, "cluster_id": r.cluster_id,
-                     "needs_review": r.needs_review, "source": r.source} for r in reports],
+                     "needs_review": r.needs_review, "source": r.source, "reported_intent": r.reported_intent}
+                    for r in reports],
         "work_orders": [{**w, "opened_at": iso_z(w["opened_at"]),
                          "closed_at": iso_z(w["closed_at"]) if w["closed_at"] else None}
                         for w in bundle.work_orders if w["dma_id"] == dma_id],

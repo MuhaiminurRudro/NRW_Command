@@ -103,7 +103,7 @@ export const RULE_LABEL: Record<string, string> = {
   F1: "Corroboration: two or more roles agree on fresh data, so evidence is boosted (x1.15).",
   F2: "Reports only: citizen reports without metric or pressure support. Verify first; confidence capped at 0.50.",
   F3: "Billing artifact: the consumption spike is a billing-cycle effect, so the temporal score is zeroed.",
-  F4: "Stale feed: inputs frozen at the last live reading; confidence capped at 0.74 (never high).",
+  F4: "Late or flagged data: a late pressure feed (inputs frozen at the last live reading) or a flow reading flagged stale or estimated; confidence capped at 0.74 (never high).",
   F5: "Sensor offline: hydraulic role excluded for this DMA; confidence capped at 0.44.",
   F6: "Multi-cause: demand rise and suspected physical loss separated; demand is not counted as loss.",
   F7: "Role unavailable: weights renormalised over the remaining roles; confidence x0.8 per missing role.",

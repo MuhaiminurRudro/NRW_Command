@@ -46,6 +46,8 @@ from app.state import GLOBAL_INGEST_STATUS, set_value
 from app.timeutil import iso_z, parse_utc, utcnow
 
 log = get_logger("ingest")
+# Problem types a citizen can pick on the web form (optional `reported_intent` column; anything else is ignored).
+REPORTED_INTENTS = {"no_water", "low_pressure", "visible_leak", "dirty_water", "waterlogging", "other"}
 
 
 class RowConflict(Exception):
@@ -163,6 +165,7 @@ def _apply_report(row: dict, ctx: _Ctx) -> None:
         "ts": parse_utc(row["ts"]), "channel": row["channel"], "text": row["text"], "language": row["language"],
         "landmark": row.get("landmark"), "dma_id_hint": hint, "lat": row.get("lat"), "lon": row.get("lon"),
         "duplicate_of": row.get("duplicate_of"), "source": ctx.source, "ingest_batch_id": ctx.batch_id,
+        "reported_intent": row.get("reported_intent") if row.get("reported_intent") in REPORTED_INTENTS else None,
     })
 
 

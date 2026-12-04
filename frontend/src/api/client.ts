@@ -2,6 +2,9 @@ import type {
   CaseDetail,
   CaseStats,
   CaseSummary,
+  CitizenAreas,
+  CitizenComplaint,
+  CitizenStatus,
   CrewInfo,
   DbState,
   DmaDetail,
@@ -13,6 +16,9 @@ import type {
   QueueResponse,
   Rejection,
   Scenario,
+  SimInputs,
+  SimRequest,
+  SimResult,
   SystemStatus,
   TransitionBody,
 } from "./types";
@@ -64,22 +70,32 @@ export class ApiError extends Error {
     public status: number,
     message: string,
     public code?: string,
+    public retryInS?: number,
   ) {
     super(message);
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown, opts: { admin?: boolean; timeoutMs?: number } = {}): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  opts: { admin?: boolean; timeoutMs?: number; signal?: AbortSignal; anonymous?: boolean } = {},
+): Promise<T> {
+  const timeout = AbortSignal.timeout(opts.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const init: RequestInit = {
     method,
-    headers: { ...headers(opts.admin), ...(body !== undefined && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {}) },
-    signal: AbortSignal.timeout(opts.timeoutMs ?? REQUEST_TIMEOUT_MS),
+    // The public citizen form sends no operator identity at all.
+    headers: { ...(opts.anonymous ? {} : headers(opts.admin)), ...(body !== undefined && !(body instanceof FormData) ? { "Content-Type": "application/json" } : {}) },
+    // A caller's signal (e.g. TanStack Query cancelling a superseded simulation) aborts the request too.
+    signal: opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout,
   };
   if (body !== undefined) init.body = body instanceof FormData ? body : JSON.stringify(body);
   const res = await fetch(path, init);
   if (!res.ok) {
     let message = `${path} -> HTTP ${res.status}`;
     let code: string | undefined;
+    let retryInS: number | undefined;
     try {
       const j = await res.json();
       const d = j.detail;
@@ -87,11 +103,12 @@ async function request<T>(method: string, path: string, body?: unknown, opts: { 
       else if (d && typeof d === "object" && "message" in d) {
         message = String(d.message);
         code = d.code;
+        if (typeof d.retry_in_s === "number") retryInS = d.retry_in_s;
       } else if (Array.isArray(d)) message = d.map((e: { msg?: string }) => e.msg).join("; ");
     } catch {
       /* not JSON */
     }
-    throw new ApiError(res.status, message, code);
+    throw new ApiError(res.status, message, code, retryInS);
   }
   return (await res.json()) as T;
 }
@@ -131,6 +148,16 @@ export const api = {
   setFaults: (faults: string[]) =>
     request<FaultsState & { recompute: Record<string, unknown> }>("POST", "/api/admin/faults", { faults }, { admin: true, timeoutMs: 30000 }),
   recompute: () => request<Record<string, unknown>>("POST", "/api/recompute", undefined, { admin: true, timeoutMs: 30000 }),
+  simInputs: () => get<SimInputs>("/api/simulate/inputs"),
+  simulate: (body: SimRequest, signal?: AbortSignal) =>
+    request<SimResult>("POST", "/api/simulate", body, { timeoutMs: 15000, signal }),
+
+  citizenAreas: () => request<CitizenAreas>("GET", "/api/citizen/areas", undefined, { anonymous: true }),
+  citizenSubmit: (body: CitizenComplaint) =>
+    request<CitizenStatus>("POST", "/api/citizen/reports", body, { anonymous: true, timeoutMs: 30000 }),
+  citizenStatus: (ref: string) =>
+    request<CitizenStatus>("GET", `/api/citizen/reports/${encodeURIComponent(ref.trim())}`, undefined, { anonymous: true }),
+
   dbFault: () => get<DbState>("/api/admin/db-fault"),
   setDbFault: (enabled: boolean) => request<DbState>("POST", "/api/admin/db-fault", { enabled }, { admin: true }),
 };

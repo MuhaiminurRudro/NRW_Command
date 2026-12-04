@@ -107,6 +107,18 @@ export function DataPage() {
 
       <Upload kinds={kinds.data} onDone={setNotice} />
 
+      <section className="panel citizen-panel">
+        <h3>Citizen complaint form</h3>
+        <p className="muted small">
+          Anyone can report a water problem at <code>/report</code>: no login, no name or phone number, Bangla or English.
+          Each report arrives below as a <code>citizen_reports</code> batch from <code>citizen_web</code>, and the queue is
+          recomputed at once. The citizen gets a reference number to check the status later.
+        </p>
+        <a className="btn" href="/report" target="_blank" rel="noopener">
+          Open the citizen form ↗
+        </a>
+      </section>
+
       <section className="panel">
         <h3>Recent ingest batches</h3>
         <table className="grid">

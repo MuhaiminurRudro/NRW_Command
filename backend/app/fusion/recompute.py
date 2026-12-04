@@ -33,6 +33,7 @@ from app.ranking import learned
 from app.ranking.crew_optimizer import ACTION_CREW, recommend
 from app.resilience import breaker, next_retry_s
 from app.roles.base import injected
+from app.roles.data import DataBundle
 from app.roles.pipeline import ROLE_ORDER, run_roles
 from app.state import GLOBAL_INGEST_STATUS, get_value
 from app.timeutil import iso_z, parse_utc, utcnow
@@ -47,6 +48,45 @@ _pending = threading.Event()
 
 
 # --------------------------------------------------------------------------- ranking
+
+
+def _ranker_rows(decisions: dict[str, FusionDecision], outputs: dict) -> tuple[list[str], list]:
+    ids = sorted(decisions)
+    rows = []
+    for d in ids:
+        dec, t = decisions[d], outputs[d]["temporal"]
+        primary = t["patterns"][0] if t["status"] != "down" and t["patterns"] else None
+        rows.append(learned.feature_row(dec.scores["temporal"], t["confidence"] if t["status"] != "down" else None,
+                                        primary, dec.scores["hydraulic"], dec.scores["reports"]))
+    return ids, rows
+
+
+def _learned_priorities(decisions: dict[str, FusionDecision], ids: list[str], probs) -> dict:
+    # D24: priority = 100 * evidence * impact * (0.15 + 0.85 * P(actionable)). P gates 85% of the
+    # priority (it saturates near 1 for every clear leak on this small history); the fused evidence
+    # keeps signal strength in the ordering, and non-actionable items keep a small, ordered residual.
+    return {d: (learned.priority(p, decisions[d].evidence_score, decisions[d].impact_multiplier), round(p, 4))
+            for d, p in zip(ids, probs)}
+
+
+def _fallback(decisions: dict[str, FusionDecision]) -> dict:
+    for dec in decisions.values():
+        apply_fallback_ranker(dec)
+    return {d: (mcda_priority(dec), None) for d, dec in decisions.items()}
+
+
+def _rank_isolated(decisions: dict[str, FusionDecision], outputs: dict, models,
+                   faults: set[str]) -> tuple[str, dict, str | None]:
+    """Simulator ranking: the same learned ranker and fallback, without the breaker, timeout or metrics."""
+    reason = "switched_off" if "ranker" in faults else (
+        "model_unavailable" if models is None or getattr(models, "ranker", None) is None else None)
+    if reason is None:
+        ids, rows = _ranker_rows(decisions, outputs)
+        try:
+            return learned.RANKER_NAME, _learned_priorities(decisions, ids, learned.predict(models.ranker, rows)), None
+        except Exception as exc:  # noqa: BLE001
+            reason = f"error: {type(exc).__name__}"
+    return learned.FALLBACK_NAME, _fallback(decisions), reason
 
 
 def _rank(decisions: dict[str, FusionDecision], outputs: dict, models, faults: set[str]) -> tuple[str, dict, str | None]:
@@ -65,24 +105,13 @@ def _rank(decisions: dict[str, FusionDecision], outputs: dict, models, faults: s
     elif not br.allow():
         reason = f"circuit_open ({br.last_error}; next trial in about {br.retry_in_s():.0f}s)"
     if reason is None:
-        ids = sorted(decisions)
-        rows = []
-        for d in ids:
-            dec, t = decisions[d], outputs[d]["temporal"]
-            primary = t["patterns"][0] if t["status"] != "down" and t["patterns"] else None
-            rows.append(learned.feature_row(dec.scores["temporal"], t["confidence"] if t["status"] != "down" else None,
-                                            primary, dec.scores["hydraulic"], dec.scores["reports"]))
+        ids, rows = _ranker_rows(decisions, outputs)
         pool = ThreadPoolExecutor(max_workers=1)
         try:
             call = injected(lambda: learned.predict(models.ranker, rows), mode, RANKER_TIMEOUT_S)
             probs = pool.submit(call).result(timeout=RANKER_TIMEOUT_S)
             br.success()
-            # D24: priority = 100 * evidence * impact * (0.15 + 0.85 * P(actionable)). P gates 85% of the
-            # priority (it saturates near 1 for every clear leak on this small history); the fused evidence
-            # keeps signal strength in the ordering, and non-actionable items keep a small, ordered residual.
-            return learned.RANKER_NAME, {d: (learned.priority(p, decisions[d].evidence_score,
-                                                              decisions[d].impact_multiplier), round(p, 4))
-                                         for d, p in zip(ids, probs)}, None
+            return learned.RANKER_NAME, _learned_priorities(decisions, ids, probs), None
         except Exception as exc:  # noqa: BLE001 - includes timeout
             kind = "timeout" if isinstance(exc, FutureTimeout) else type(exc).__name__
             br.failure(kind)
@@ -91,9 +120,7 @@ def _rank(decisions: dict[str, FusionDecision], outputs: dict, models, faults: s
         finally:
             pool.shutdown(wait=False)
     log.warning("ranker_fallback", reason=reason, ranker=learned.FALLBACK_NAME, breaker=br.state)
-    for dec in decisions.values():
-        apply_fallback_ranker(dec)
-    return learned.FALLBACK_NAME, {d: (mcda_priority(dec), None) for d, dec in decisions.items()}, reason
+    return learned.FALLBACK_NAME, _fallback(decisions), reason
 
 
 # --------------------------------------------------------------------------- queue items
@@ -213,6 +240,38 @@ def _role_status(info: dict, outputs: dict) -> dict:
 # --------------------------------------------------------------------------- main entry points
 
 
+def build_queue(bundle: DataBundle, outputs: dict, models, faults: set[str], committed: dict[str, str], *,
+                global_ingest_status: str = "unknown", isolated: bool = False) -> dict:
+    """Fusion -> ranker -> crew optimizer -> validated queue items -> explanations. No database access.
+
+    Shared by the live recompute and the what-if simulator (`isolated=True`: no breaker, timeout or metrics),
+    so a simulation runs exactly the same decision logic as production.
+    """
+    as_of = bundle.as_of
+    decisions = {d: fuse(d, outputs[d], as_of=as_of, work_orders=bundle.work_orders) for d in bundle.dma_ids}
+    rank = _rank_isolated if isolated else _rank
+    ranker, priorities, fallback_reason = rank(decisions, outputs, models, faults)
+    order = sorted(decisions, key=lambda d: (-priorities[d][0], -decisions[d].evidence_score, d))
+    crew = recommend([{"dma_id": d, "priority": priorities[d][0], "next_action": decisions[d].next_action}
+                      for d in order], bundle, committed=committed)
+    items = _build_items(decisions, priorities, outputs, bundle, crew)
+    queue = QueueResponse.model_validate({
+        "snapshot_id": None, "generated_at": iso_z(utcnow().replace(microsecond=0)), "as_of": iso_z(as_of),
+        "policy_version": POLICY_VERSION, "ranker": ranker, "global_ingest_status": global_ingest_status,
+        "mock": False, "items": items,
+    }).model_dump(mode="json")
+    explanations = {}
+    for it in queue["items"]:
+        d = it["dma_id"]
+        alert_bn, alert_bl, alert_en = templates_bn.alerts(it, decisions[d].to_dict(), outputs[d], bundle.landmarks,
+                                                           as_of)
+        explanations[d] = {"card_en": templates_en.card(it, ranker, POLICY_VERSION), "alert_en": alert_en,
+                           "alert_bn": alert_bn, "alert_banglish": alert_bl,
+                           "evidence_ids": [e["id"] for e in it["evidence"]]}
+    return {"queue": queue, "explanations": explanations, "decisions": decisions, "priorities": priorities,
+            "ranker": ranker, "fallback_reason": fallback_reason, "crew": crew}
+
+
 def recompute(session: Session, reason: str = "manual", faults: set[str] | None = None) -> dict:
     start = time.perf_counter()
     faults = active_faults(session) if faults is None else faults
@@ -225,28 +284,11 @@ def recompute(session: Session, reason: str = "manual", faults: set[str] | None 
     run = run_roles(session, as_of, faults, models=models)
     bundle = run.pop("bundle")
     outputs = run["outputs"]
-    decisions = {d: fuse(d, outputs[d], as_of=as_of, work_orders=bundle.work_orders) for d in bundle.dma_ids}
-    ranker, priorities, fallback_reason = _rank(decisions, outputs, models, faults)
-    order = sorted(decisions, key=lambda d: (-priorities[d][0], -decisions[d].evidence_score, d))
-    crew = recommend([{"dma_id": d, "priority": priorities[d][0], "next_action": decisions[d].next_action}
-                      for d in order], bundle, committed=cases.crew_commitments(session))
-    items = _build_items(decisions, priorities, outputs, bundle, crew)
-
-    generated_at = iso_z(utcnow().replace(microsecond=0))
-    response = QueueResponse.model_validate({
-        "snapshot_id": None, "generated_at": generated_at, "as_of": iso_z(as_of), "policy_version": POLICY_VERSION,
-        "ranker": ranker, "global_ingest_status": get_value(session, GLOBAL_INGEST_STATUS, "unknown"),
-        "mock": False, "items": items,
-    })
-    queue = response.model_dump(mode="json")
-    explanations = {}
-    for it in queue["items"]:
-        d = it["dma_id"]
-        alert_bn, alert_bl, alert_en = templates_bn.alerts(it, decisions[d].to_dict(), outputs[d], bundle.landmarks,
-                                                           as_of)
-        explanations[d] = {"card_en": templates_en.card(it, ranker, POLICY_VERSION), "alert_en": alert_en,
-                           "alert_bn": alert_bn, "alert_banglish": alert_bl,
-                           "evidence_ids": [e["id"] for e in it["evidence"]]}
+    built = build_queue(bundle, outputs, models, faults, cases.crew_commitments(session),
+                        global_ingest_status=get_value(session, GLOBAL_INGEST_STATUS, "unknown"))
+    queue, explanations, decisions = built["queue"], built["explanations"], built["decisions"]
+    ranker, priorities, fallback_reason, crew = built["ranker"], built["priorities"], built["fallback_reason"], \
+        built["crew"]
     role_status = _role_status(run["roles"], outputs)
     duration_ms = round((time.perf_counter() - start) * 1000, 2)
     payload = {

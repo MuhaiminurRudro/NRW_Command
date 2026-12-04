@@ -130,8 +130,21 @@ Open <http://localhost:8080>. The top bar shows:
    - Switch **Acting as** to the crew lead to acknowledge and start the work.
    - Every step appears in the audit timeline, which you can export as CSV or JSON.
 5. **Admin → Simulate failures.** Switch off a role or the ranker and watch the queue keep working with less, and say so.
+6. **Simulator.** Try "what if" changes without touching live data. Pick a preset (hidden leak, viral rumour, billing glitch, sensor offline, leak repaired, flow analysis down) or move the sliders for any area: night flow, demand, billing, late data, pressure sensor state, a pressure drop, an open work order, extra citizen reports (with duplicate share, language channel and intent), population and critical sites. The same engine re-ranks every area in about 0.2 s and shows the rank change, the new pattern, confidence and next step, which rules fired, what evidence is new or gone, and the alert in all three languages.
 
-### The five tabs
+7. **Citizen form.** Open <http://localhost:8080/report> (best on a phone, or a narrow window). Pick an area, a problem type and optionally write a few words in Bangla, Banglish or English. You get a reference number; the report appears in that area's **Context** tab within a few seconds, marked *web form*. Look the reference up again after assigning a crew to the area's case: the citizen now sees "A crew has been assigned".
+
+### The citizen complaint form
+
+`/report` is a separate public page, not part of the operator console:
+- **Anonymous.** No login, name, phone number or address. The page asks people not to type personal details.
+- **Bangla first,** with an English switch. Area names are shown in both languages. "Not sure" is allowed if a nearby landmark is given; the landmark is then matched to an area (or left for a person to place on the map).
+- **The same path as every other report.** The complaint is stored as one `citizen_reports` row (channel `app`, source `citizen_web`) through the normal ingest and validation, and the queue is recomputed at once.
+- **The citizen's own choice of problem type is used as the intent** instead of a guess from the text. Several web-form reports share the form's wording, so they are not marked as copies of each other; they are still grouped into one incident.
+- **Honest replies.** The confirmation says the report is evidence for the control room, that several reports may count as one problem, and that not every report leads to a crew visit. The status lookup tells where the area stands: added as evidence, under review, crew assigned, work finished, or investigation closed.
+- **Abuse limits.** At most 5 stored reports per device in 10 minutes (counted in memory with a salted hash of the address; never stored). Text is limited to 500 characters and the landmark to 80. A report-only signal can never skip human review (rule F2).
+
+### The six tabs
 
 | Tab | What it is for |
 |---|---|
@@ -139,6 +152,7 @@ Open <http://localhost:8080>. The top bar shows:
 | **Map** | Areas coloured by priority, critical sites (hospitals, clinics, schools), report clusters, and reports with no known area. Click an area to open its drawer. Without internet the basemap is missing, but the areas still show. |
 | **Cases** | All cases with status filters and false-positive feedback. Each case page shows its progress (steps it skipped are marked), the actions your role may take, and the full audit timeline. |
 | **Data** | Replay scenarios, reset to baseline, upload a CSV or JSON file, and see recent ingest batches and rejected rows with reasons. |
+| **Simulator** | Change the inputs of any area and see how the ranking, confidence, next step and alert change. Read-only: nothing is saved, no case is opened, the live queue is unchanged. |
 | **Admin** | Simulate failures per component (switched off / raises errors / times out), see each circuit breaker, put the database in read-only mode, recompute, and see versions. |
 
 ### Who can do what
@@ -266,6 +280,8 @@ Every setting is optional. To change one, copy `.env.example` to `.env` and edit
 | `ROLE_TIMEOUT_S` | `5` | Time limit for each role (the ranker has 2 s) |
 | `BREAKER_THRESHOLD` | `3` | Failures in a row before a circuit breaker opens |
 | `BREAKER_COOLDOWN_S` | `30` | Wait before the first retry (doubles on each failed retry, up to 120 s) |
+| `CITIZEN_RATE_LIMIT` | `5` | Reports one device may send through the citizen form per window |
+| `CITIZEN_RATE_WINDOW_S` | `600` | Length of that window in seconds |
 | `LOG_LEVEL` | `INFO` | Log detail |
 | `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana admin login (viewing needs no login) |
 
@@ -273,7 +289,7 @@ Every setting is optional. To change one, copy `.env.example` to `.env` and edit
 
 ## Testing
 
-**Backend tests** (160 tests):
+**Backend tests** (192 tests):
 
 ```bash
 docker compose exec api python -m pytest      # inside the container (7 frontend-mock tests are skipped there)
@@ -294,6 +310,8 @@ npm run wording    # no verdict words on any screen in any scenario
 npm run ui-a11y    # four screen sizes and keyboard-only use
 npm run phase6-token  # the admin token flow
 npm run phase6-f9     # a report with no known area appears on the map
+npm run simulator     # presets and sliders re-rank the queue; the live queue is unchanged afterwards
+npm run citizen       # phone-sized citizen form: report, status lookup, read-only database, device limit; an operator's open drawer updates by itself
 npm run shots      # screenshot tour of every screen (no checks)
 ```
 
@@ -331,6 +349,8 @@ The full, interactive reference is at <http://localhost:8000/docs>. The main end
 | `GET /api/reports/unresolved` | Reports whose area could not be found |
 | `POST /api/ingest/{kind}` | Upload a CSV or JSON file; the queue is recomputed when rows are accepted |
 | `POST /api/scenarios/{a..e,holdout}/replay` | Replay a scenario |
+| `GET /api/citizen/areas` · `POST /api/citizen/reports` · `GET /api/citizen/reports/{ref}` | Public citizen form: area list · send an anonymous complaint (returns a reference number) · check its status |
+| `GET /api/simulate/inputs` · `POST /api/simulate` | Live slider values per area · run a "what if" on a copy of the data and return the baseline and simulated queues (read-only, nothing is saved) |
 | `GET /api/cases` · `GET /api/cases/{id}` | Cases, and one case with its audit trail and the actions your role may take |
 | `POST /api/cases/{id}/transition` | Take a case action. The actor comes from the `X-Actor` and `X-Actor-Role` headers |
 | `GET /api/audit/export?format=csv\|json[&case_id=]` | Download the audit trail |

@@ -15,7 +15,9 @@
     "shots": "node screenshots.mjs",
     "demo": "node demo_rehearsal.mjs",
     "realtime": "node realtime.mjs",
-    "sweep": "node scenario_sweep.mjs"
+    "sweep": "node scenario_sweep.mjs",
+    "simulator": "node simulator.mjs",
+    "citizen": "node citizen.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.49.1"
