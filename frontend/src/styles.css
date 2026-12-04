@@ -1,0 +1,125 @@
+/* Control-room UI. Readable on a 1366x768 projector. */
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --ink: #1d2733;
+  --muted: #66727f;
+  --line: #d9dee4;
+  --high: #1f7a3d;
+  --medium: #b26b00;
+  --low: #b3261e;
+  --temporal: #2f6fb3;
+  --hydraulic: #7a4cc2;
+  --reports: #c2681a;
+  font-family: "Segoe UI", "Noto Sans Bengali", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-size: 14px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+.system-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  padding: 8px 16px; background: #13202d; color: #e8eef4;
+}
+.system-bar .muted { color: #9fb0c1; }
+.brand { display: flex; flex-direction: column; margin-right: 8px; }
+.brand strong { font-size: 16px; }
+.clock { display: flex; flex-direction: column; line-height: 1.15; }
+.clock .big { font-size: 15px; font-weight: 600; }
+.label { font-size: 10px; letter-spacing: 0.08em; color: #9fb0c1; }
+.roles { display: flex; gap: 4px; flex-wrap: wrap; }
+.versions { font-size: 11px; line-height: 1.3; }
+.role-switch { display: flex; flex-direction: column; margin-left: auto; }
+.role-switch select { font-size: 13px; padding: 3px 4px; }
+
+.pill { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #3a4a5a; }
+.ingest-ok, .role-ok { background: #1f7a3d; }
+.ingest-degraded, .role-degraded { background: #b26b00; }
+.ingest-down, .role-down { background: #b3261e; }
+.ingest-unknown, .role-not_loaded { background: #4b5a69; color: #cfd8e1; }
+
+.banner { padding: 6px 16px; font-weight: 600; }
+.banner-mock { background: #fff4d6; color: #6b4a00; border-bottom: 1px solid #e8cf8a; }
+.banner-error { background: #fde2e0; color: #7a1712; }
+
+main { padding: 12px 16px 24px; }
+h2 { margin: 6px 0 10px; font-size: 18px; }
+
+table.queue { width: 100%; border-collapse: collapse; background: var(--panel); }
+.queue th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 2px solid var(--line); }
+.queue td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.queue tr.row-degraded td { background: repeating-linear-gradient(135deg, #fff, #fff 8px, #f3f4f6 8px, #f3f4f6 16px); }
+.rank { font-size: 20px; font-weight: 700; width: 36px; }
+.dma-id { font-weight: 700; }
+.score { font-size: 12px; color: var(--muted); }
+
+.chip { display: inline-block; margin: 0 4px 4px 0; padding: 2px 8px; border-radius: 4px; font-size: 12px; background: #e9edf1; }
+.chip-physical_loss, .chip-multi_cause { background: #fde2e0; color: #7a1712; }
+.chip-report_driven_suspicion, .chip-report_cluster { background: #fdecd8; color: #7a3d00; }
+.chip-billing_artifact, .chip-demand_surge { background: #e3ecf8; color: #1d4a7a; }
+.chip-recovering, .chip-normal { background: #e2f3e7; color: #1f5a33; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; color: #fff; }
+.band-high { background: var(--high); }
+.band-medium { background: var(--medium); }
+.band-low { background: var(--low); }
+.badge.review { margin-top: 4px; background: #fff; color: var(--low); border: 1px solid var(--low); }
+
+.factor-bar { display: flex; align-items: center; gap: 6px; min-width: 170px; }
+.factor-bar .track { display: flex; width: 140px; height: 14px; background: #eef1f4; border-radius: 3px; overflow: hidden; }
+.factor-bar .impact { font-size: 12px; font-weight: 600; color: var(--muted); }
+.seg { height: 100%; }
+.seg-temporal { background: var(--temporal); }
+.seg-hydraulic { background: var(--hydraulic); }
+.seg-reports { background: var(--reports); }
+.seg-degraded { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 3px, transparent 3px 6px); }
+.seg-down { font-size: 9px; color: var(--low); padding: 0 3px; white-space: nowrap; }
+
+/* Fixed column widths so the layout does not jump when a new snapshot arrives. */
+table.queue { table-layout: fixed; }
+.c-rank { width: 40px; }
+.c-dma { width: 15%; }
+.c-pattern { width: 17%; }
+.c-factors { width: 200px; }
+.c-conf { width: 150px; }
+.c-age { width: 22%; }
+.c-step { width: 13%; }
+.c-case { width: 9%; }
+.queue td { overflow-wrap: anywhere; }
+.caveat { max-width: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; cursor: help; }
+.more { cursor: help; text-decoration: underline dotted; }
+
+.age { white-space: nowrap; }
+.age-ok::before, .age-warn::before, .age-bad::before, .age-na::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px;
+}
+.age-ok::before { background: var(--high); }
+.age-warn { color: #8a5300; font-weight: 600; }
+.age-warn::before { background: var(--medium); }
+.age-bad { color: var(--low); font-weight: 600; }
+.age-bad::before { background: var(--low); }
+.age-na { color: var(--muted); }
+.age-na::before { background: transparent; border: 1px solid var(--muted); }
+
+.legend { margin: -4px 0 8px; line-height: 1.8; }
+.legend .sw { display: inline-block; width: 18px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-left: 6px; }
+
+.case-status { display: inline-block; margin: 2px 0; padding: 1px 6px; border-radius: 3px; font-size: 11px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; background: #e9edf1; color: var(--ink); }
+.cs-new { background: #e3ecf8; color: #1d4a7a; }
+.cs-assigned, .cs-acknowledged, .cs-in_progress { background: #fdecd8; color: #7a3d00; }
+.cs-escalated { background: #fde2e0; color: #7a1712; }
+.cs-resolved, .cs-closed { background: #e2f3e7; color: #1f5a33; }
+
+.crew-assigned { color: #7a3d00; font-weight: 600; }
+.crew-queued { color: var(--low); font-weight: 600; }
+
+/* API unreachable: keep the last known queue readable but visibly out of date. */
+.stale-view table.queue { opacity: 0.55; filter: grayscale(0.6); }
+
+.empty { padding: 20px; background: var(--panel); }
+.footnote { margin-top: 12px; }

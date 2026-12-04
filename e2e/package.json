@@ -1,0 +1,13 @@
+{
+  "name": "nrw-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "End-to-end checks against the running docker stack, in a real Chrome browser",
+  "scripts": {
+    "phase5": "node phase5_cases.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

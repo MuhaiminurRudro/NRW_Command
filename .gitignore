@@ -1,0 +1,22 @@
+# Local environments and caches
+.venv/
+wheels/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+
+# Runtime data and secrets
+.env
+*.db
+*.db-wal
+*.db-shm
+backend/var/
+loadtest/results/*.json
+e2e/results/
+
+# Provided archive duplicates and macOS metadata
+Data_Pack.zip
+Data_Pack/__MACOSX/
+.DS_Store

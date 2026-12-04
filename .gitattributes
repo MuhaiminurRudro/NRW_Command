@@ -1,0 +1,6 @@
+# Windows host, Linux containers: keep LF in the repo and in working copies
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

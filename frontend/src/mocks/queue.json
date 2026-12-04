@@ -1,0 +1,165 @@
+{
+  "snapshot_id": null,
+  "generated_at": "2025-12-01T18:30:05Z",
+  "as_of": "2025-12-01T18:30:00Z",
+  "policy_version": "fusion-1.0.0",
+  "ranker": "learned-hgb-1.0",
+  "global_ingest_status": "degraded",
+  "mock": true,
+  "items": [
+    {
+      "rank": 1,
+      "dma_id": "DMA-MDP-007",
+      "dma_name": "Mirpur-10 Block A",
+      "priority_score": 84.2,
+      "patterns": ["physical_loss"],
+      "confidence": { "value": 0.81, "band": "high", "drivers": ["roles agree", "metrics fresh"] },
+      "review_required": false,
+      "rules_fired": ["F1"],
+      "factors": [
+        { "role": "temporal", "score": 0.92, "weight": 0.45, "contribution": 0.41, "status": "ok" },
+        { "role": "hydraulic", "score": 0.74, "weight": 0.3, "contribution": 0.22, "status": "ok" },
+        { "role": "reports", "score": 0.22, "weight": 0.25, "contribution": 0.06, "status": "ok" },
+        { "role": "impact", "multiplier": 1.22, "status": "ok" }
+      ],
+      "evidence": [
+        { "id": "ev-nf-DMA-MDP-007-20251201", "type": "night_flow_uplift", "text": "Night flow 23.4 kL/h, +56% vs 28-day baseline", "source": "dma_metrics", "observed_at": "2025-12-01T00:00:00Z", "value": 23.4, "baseline": 15.0 },
+        { "id": "ev-loss-DMA-MDP-007-20251201", "type": "apparent_loss", "text": "Apparent loss 160 kL/day vs baseline ~10", "source": "dma_metrics", "observed_at": "2025-12-01T00:00:00Z", "value": 160.0, "baseline": 10.0 },
+        { "id": "ev-pe-PE-4402", "type": "pressure_event", "text": "Pressure event PE-4402 high, 128 kPa (30 Nov 18:00-22:00Z)", "source": "pressure_events", "observed_at": "2025-11-30T18:00:00Z", "value": 128.0 }
+      ],
+      "impact": {
+        "suspected_loss_band_kl_day": [140, 165],
+        "population": 55000,
+        "critical_sites": [{ "site_id": "SITE-004", "type": "school", "distance_m": 125, "name": "Mirpur-10 High School" }]
+      },
+      "next_step": { "action": "acoustic_survey", "text": "Acoustic crew - verify before excavation", "who": "crew lead", "crew_recommendation": "CREW-N1" },
+      "disagreements": [],
+      "alternatives_considered": [
+        { "hypothesis": "physical_loss", "p": 0.86 },
+        { "hypothesis": "demand_surge", "p": 0.08 },
+        { "hypothesis": "billing_artifact", "p": 0.03 },
+        { "hypothesis": "report_noise", "p": 0.03 }
+      ],
+      "human_decides": ["Send CREW-N1 here or to DMA-GUL-014 first", "Excavate only after acoustic confirmation"],
+      "caveats": ["WO-9012 (pressure survey) belongs to an off-shift day team"],
+      "data_as_of": { "metrics": "2025-12-01T00:00:00Z", "pressure": "2025-11-30T22:00:00Z", "reports": "2025-11-30T09:00:00Z" },
+      "case": null
+    },
+    {
+      "rank": 2,
+      "dma_id": "DMA-GUL-014",
+      "dma_name": "Mohammadpur Beribadh",
+      "priority_score": 71.4,
+      "patterns": ["physical_loss", "report_cluster"],
+      "confidence": { "value": 0.58, "band": "medium", "drivers": ["pressure feed stale 3h58m", "roles agree"] },
+      "review_required": true,
+      "rules_fired": ["F1", "F4"],
+      "factors": [
+        { "role": "temporal", "score": 0.78, "weight": 0.45, "contribution": 0.35, "status": "ok" },
+        { "role": "hydraulic", "score": 0.55, "weight": 0.3, "contribution": 0.12, "status": "degraded", "frozen_at": "2025-12-01T14:32:00Z", "note": "inputs frozen at last live reading" },
+        { "role": "reports", "score": 0.4, "weight": 0.25, "contribution": 0.1, "status": "ok" },
+        { "role": "impact", "multiplier": 1.32, "status": "ok" }
+      ],
+      "evidence": [
+        { "id": "ev-nf-DMA-GUL-014-20251201", "type": "night_flow_uplift", "text": "Night flow 21.5 kL/h, +18% vs 28-day baseline", "source": "dma_metrics", "observed_at": "2025-12-01T00:00:00Z", "value": 21.5, "baseline": 18.2 },
+        { "id": "ev-loss-DMA-GUL-014-20251201", "type": "apparent_loss", "text": "Apparent loss 72 kL/day vs baseline ~36", "source": "dma_metrics", "observed_at": "2025-12-01T00:00:00Z", "value": 72.0, "baseline": 36.0 },
+        { "id": "ev-rc-DMA-GUL-014-01", "type": "report_cluster", "text": "2 unique reports in 6 h near Beribadh (3 raw, 1 duplicate)", "source": "citizen_reports", "observed_at": "2025-12-01T16:14:00Z" },
+        { "id": "ev-wo-WO-8831", "type": "open_work_order", "text": "WO-8831 suspected_leak open 13 d, SLA 36 h left", "source": "work_orders", "observed_at": "2025-11-18T08:00:00Z" },
+        { "id": "ev-pe-PE-4401", "type": "pressure_event", "text": "Pressure event PE-4401 medium, 142 kPa since 14:00Z", "source": "pressure_events", "observed_at": "2025-12-01T14:00:00Z", "value": 142.0 }
+      ],
+      "impact": {
+        "suspected_loss_band_kl_day": [30, 45],
+        "population": 42000,
+        "critical_sites": [
+          { "site_id": "SITE-001", "type": "clinic", "distance_m": 145, "name": "Mohammadpur Community Clinic" },
+          { "site_id": "SITE-002", "type": "school", "distance_m": 240, "name": "Beribadh Govt Primary School" }
+        ]
+      },
+      "next_step": { "action": "acoustic_survey", "text": "Acoustic crew - verify before excavation", "who": "crew lead", "crew_recommendation": "CREW-N1" },
+      "disagreements": [],
+      "alternatives_considered": [
+        { "hypothesis": "physical_loss", "p": 0.72 },
+        { "hypothesis": "demand_surge", "p": 0.1 },
+        { "hypothesis": "billing_artifact", "p": 0.08 },
+        { "hypothesis": "report_noise", "p": 0.1 }
+      ],
+      "human_decides": ["Send CREW-N1 here or to DMA-MDP-007 first", "Excavate only after acoustic confirmation"],
+      "caveats": ["Pressure feed SNS-GUL-14A stale since 14:32Z (20:32 Dhaka); hydraulic inputs frozen"],
+      "data_as_of": { "metrics": "2025-12-01T00:00:00Z", "pressure": "2025-12-01T14:32:00Z", "reports": "2025-12-01T16:14:00Z" },
+      "case": { "case_id": "CASE-0002", "status": "acknowledged", "owner": "Coordinator-A", "assignee": "CREW-N1" }
+    },
+    {
+      "rank": 3,
+      "dma_id": "DMA-DHN-003",
+      "dma_name": "Dhanmondi Rd 27 West",
+      "priority_score": 38.9,
+      "patterns": ["report_driven_suspicion"],
+      "confidence": { "value": 0.42, "band": "low", "drivers": ["reports conflict with flat meter and pressure data", "8 of 10 reports from social"] },
+      "review_required": true,
+      "rules_fired": ["F2"],
+      "factors": [
+        { "role": "temporal", "score": 0.05, "weight": 0.45, "contribution": 0.02, "status": "ok" },
+        { "role": "hydraulic", "score": 0.1, "weight": 0.3, "contribution": 0.03, "status": "ok" },
+        { "role": "reports", "score": 0.7, "weight": 0.25, "contribution": 0.18, "status": "ok" },
+        { "role": "impact", "multiplier": 1.2, "status": "ok" }
+      ],
+      "evidence": [
+        { "id": "ev-rc-DMA-DHN-003-01", "type": "report_cluster", "text": "10 raw reports -> 6 unique -> 1 incident in 18 min; 8 of 10 via social", "source": "citizen_reports", "observed_at": "2025-12-01T17:18:00Z" },
+        { "id": "ev-nf-DMA-DHN-003-20251201", "type": "night_flow_flat", "text": "Night flow 12.4 kL/h, in line with baseline", "source": "dma_metrics", "observed_at": "2025-12-01T18:00:00Z", "value": 12.4, "baseline": 12.4 },
+        { "id": "ev-loss-DMA-DHN-003-20251201", "type": "apparent_loss", "text": "Apparent loss 9.5 kL/day, in line with baseline ~10", "source": "dma_metrics", "observed_at": "2025-12-01T18:00:00Z", "value": 9.5, "baseline": 10.0 }
+      ],
+      "impact": {
+        "suspected_loss_band_kl_day": null,
+        "population": 31000,
+        "critical_sites": [{ "site_id": "SITE-003", "type": "clinic", "distance_m": 179, "name": "Dhanmondi Diagnostic Center" }]
+      },
+      "next_step": { "action": "verify_reports", "text": "Verify reports first: control-room call-back, check nearby pressure logger", "who": "coordinator", "crew_recommendation": null },
+      "disagreements": ["Citizen reports rose sharply while night flow, apparent loss and pressure stayed normal"],
+      "alternatives_considered": [
+        { "hypothesis": "report_noise", "p": 0.45 },
+        { "hypothesis": "local_supply_issue", "p": 0.35 },
+        { "hypothesis": "physical_loss", "p": 0.2 }
+      ],
+      "human_decides": ["Whether a field check is worth a crew slot tonight"],
+      "caveats": ["Reports may be duplicated or amplified on social media"],
+      "data_as_of": { "metrics": "2025-12-01T18:00:00Z", "pressure": "2025-12-01T18:00:00Z", "reports": "2025-12-01T17:18:00Z" },
+      "case": null
+    },
+    {
+      "rank": 4,
+      "dma_id": "DMA-JTR-002",
+      "dma_name": "Jatrabari Kadamtali",
+      "priority_score": 12.5,
+      "patterns": ["billing_artifact"],
+      "confidence": { "value": 0.3, "band": "low", "drivers": ["consumption spike with flat inflow", "short real history"] },
+      "review_required": true,
+      "rules_fired": ["F3"],
+      "factors": [
+        { "role": "temporal", "score": 0.1, "weight": 0.45, "contribution": 0.04, "status": "ok" },
+        { "role": "hydraulic", "score": 0.2, "weight": 0.3, "contribution": 0.06, "status": "ok" },
+        { "role": "reports", "score": 0.0, "weight": 0.25, "contribution": 0.0, "status": "ok" },
+        { "role": "impact", "multiplier": 1.35, "status": "ok" }
+      ],
+      "evidence": [
+        { "id": "ev-cons-DMA-JTR-002-20251202", "type": "billing_artifact_signature", "text": "Consumption +37.5% vs baseline while inflow +0.4%; apparent loss -150 kL (billing signature)", "source": "dma_metrics", "observed_at": "2025-12-02T00:00:00Z", "value": 612.0, "baseline": 445.0 },
+        { "id": "ev-wo-WO-9155", "type": "open_work_order", "text": "WO-9155 suspected_leak open, no assignee, SLA 48 h left", "source": "work_orders", "observed_at": "2025-11-30T06:00:00Z" }
+      ],
+      "impact": {
+        "suspected_loss_band_kl_day": null,
+        "population": 47000,
+        "critical_sites": [{ "site_id": "SITE-005", "type": "hospital", "distance_m": 136, "name": "Jatrabari General Hospital" }]
+      },
+      "next_step": { "action": "data_review", "text": "DMA and meter data review - no field dispatch", "who": "NRW analyst", "crew_recommendation": null },
+      "disagreements": ["Metered consumption jumped but inflow did not move"],
+      "alternatives_considered": [
+        { "hypothesis": "billing_artifact", "p": 0.88 },
+        { "hypothesis": "physical_loss", "p": 0.04 },
+        { "hypothesis": "demand_surge", "p": 0.08 }
+      ],
+      "human_decides": ["Confirm the billing batch with the billing team"],
+      "caveats": ["Illustrative mock item"],
+      "data_as_of": { "metrics": "2025-12-02T00:00:00Z", "pressure": null, "reports": null },
+      "case": null
+    }
+  ]
+}

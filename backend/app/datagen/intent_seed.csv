@@ -1,0 +1,128 @@
+text,intent,lang
+পানি নেই সকাল থেকে,no_water,bn
+আমাদের বাসায় একদম পানি নেই,no_water,bn
+লাইনে পানি আসছে না,no_water,bn
+দুই দিন ধরে পানি আসে না,no_water,bn
+কলে পানি নাই,no_water,bn
+সারা রাত পানি ছিল না,no_water,bn
+পানির সরবরাহ বন্ধ,no_water,bn
+ট্যাপে এক ফোঁটা পানিও নেই,no_water,bn
+no water since morning,no_water,en
+there is no water in our building,no_water,en
+tap is dry since yesterday,no_water,en
+water supply stopped completely,no_water,en
+no water at all in the line,no_water,en
+supply line dry today,no_water,en
+water not coming at all,no_water,en
+taps are completely dry,no_water,en
+pani nai sokal theke,no_water,mixed
+basay ekdom pani nei,no_water,mixed
+line e pani ashe na,no_water,mixed
+kal theke pani nai,no_water,mixed
+tap e pani ashtese na,no_water,mixed
+pani bondho shokal theke,no_water,mixed
+পানির চাপ কম,low_pressure,bn
+চাপ খুব কম ট্যাংক ভরে না,low_pressure,bn
+পানি আসে কিন্তু চাপ নেই,low_pressure,bn
+খুব সরু ধারায় পানি আসছে,low_pressure,bn
+পানির প্রেসার কম,low_pressure,bn
+পানি ফোঁটা ফোঁটা আসে,low_pressure,bn
+উপরের তলায় পানি ওঠে না চাপ কম,low_pressure,bn
+low water pressure,low_pressure,en
+pressure is very weak today,low_pressure,en
+only a trickle from the tap,low_pressure,en
+water comes very slowly,low_pressure,en
+weak flow in the kitchen tap,low_pressure,en
+low pressure in the evening,low_pressure,en
+very low pressure on upper floors,low_pressure,en
+pressure dropped a lot near the main line,low_pressure,en
+pani ashe kintu chap kom,low_pressure,mixed
+chap ekdom kom,low_pressure,mixed
+pani khub aste ashe,low_pressure,mixed
+tank bhore na chap kom,low_pressure,mixed
+pressure kom ajke,low_pressure,mixed
+motor chalaleo pani upore uthe na,low_pressure,mixed
+রাস্তায় পাইপ ফেটে পানি পড়ছে,visible_leak,bn
+পাইপ লিক করছে রাস্তা ভিজে গেছে,visible_leak,bn
+মেইন লাইন ফেটে গেছে,visible_leak,bn
+ফুটপাতে মাটির নিচ থেকে পানি বের হচ্ছে,visible_leak,bn
+পাইপ থেকে অনবরত পানি পড়ছে,visible_leak,bn
+লাইন লিক হচ্ছে গলির মুখে,visible_leak,bn
+pipe burst on the main road,visible_leak,en
+water gushing from a broken pipe,visible_leak,en
+leaking pipe near the market,visible_leak,en
+water bubbling up from the road,visible_leak,en
+big leak at the junction,visible_leak,en
+broken water main flooding the street,visible_leak,en
+valve leaking constantly,visible_leak,en
+water leaking from underground,visible_leak,en
+pipe futa rastay pani porche,visible_leak,mixed
+line fete geche pani beriye jacche,visible_leak,mixed
+leak hocche gorir samne,visible_leak,mixed
+rastay pani uthtese pipe theke,visible_leak,mixed
+main pipe e leak,visible_leak,mixed
+meter er kache leak hocche,visible_leak,mixed
+পানি ময়লা আর দুর্গন্ধ,dirty_water,bn
+ঘোলা পানি আসছে,dirty_water,bn
+পানিতে গন্ধ,dirty_water,bn
+কালো পানি আসছে,dirty_water,bn
+পানিতে পোকা,dirty_water,bn
+পানির রং লাল,dirty_water,bn
+dirty water from tap,dirty_water,en
+water is brown and smells,dirty_water,en
+muddy water today,dirty_water,en
+yellow water with bad smell,dirty_water,en
+contaminated water supply,dirty_water,en
+sewage smell in drinking water,dirty_water,en
+water looks muddy and dirty,dirty_water,en
+pani moyla,dirty_water,mixed
+pani gola ashtese,dirty_water,mixed
+panite gondho,dirty_water,mixed
+pani te poka,dirty_water,mixed
+moyla pani khawa jay na,dirty_water,mixed
+pani laal rong er,dirty_water,mixed
+রাস্তায় জলাবদ্ধতা,waterlogging,bn
+বৃষ্টির পানি জমে আছে,waterlogging,bn
+ড্রেন উপচে পড়ছে,waterlogging,bn
+হাঁটু পানি রাস্তায়,waterlogging,bn
+জলাবদ্ধতা অনেক বেশি,waterlogging,bn
+নালা বন্ধ পানি জমে আছে,waterlogging,bn
+waterlogging on the street after rain,waterlogging,en
+drain overflowing,waterlogging,en
+road flooded with rain water,waterlogging,en
+knee deep water on road,waterlogging,en
+stagnant water in the lane,waterlogging,en
+sewer overflow on road,waterlogging,en
+rain water not draining,waterlogging,en
+jolabaddhota rastay,waterlogging,mixed
+brishtir pani jome ase,waterlogging,mixed
+drain uthe geche,waterlogging,mixed
+rasta dube geche,waterlogging,mixed
+gali te pani jome ase,waterlogging,mixed
+rastay hatu pani,waterlogging,mixed
+বিল বেশি এসেছে,other,bn
+মিটার রিডিং ভুল,other,bn
+নতুন সংযোগ চাই,other,bn
+কাস্টমার সার্ভিসে কেউ ফোন ধরে না,other,bn
+ধন্যবাদ,other,bn
+অফিস কখন খোলা,other,bn
+bill too high this month,other,en
+meter reading wrong,other,en
+need new connection,other,en
+when will the supply schedule change,other,en
+hello is anyone there,other,en
+thanks for fixing,other,en
+complaint about staff behaviour,other,en
+information about tariff,other,en
+help please,other,en
+account number change,other,en
+payment problem,other,en
+bill beshi ashche,other,mixed
+meter nosto,other,mixed
+notun connection lagbe,other,mixed
+office kokhon khola,other,mixed
+just a trickle of water,low_pressure,en
+water only drips from the tap,low_pressure,en
+kol e matro fota fota pani,low_pressure,mixed
+pani matro ektu ektu ashe,low_pressure,mixed
+shower e chap nai pani kom,low_pressure,mixed

@@ -1,0 +1,81 @@
+# One command:  docker compose up --build
+# UI http://localhost:8080 · API http://localhost:8000 · Prometheus http://localhost:9090 · Grafana http://localhost:3000
+# Optional overrides: copy .env.example to .env (works without it).
+name: nrw
+
+services:
+  api:
+    build: ./backend
+    image: nrw-api:local
+    environment:
+      DATA_DIR: /data
+      DB_PATH: /var/lib/nrw/nrw.db
+      MODEL_DIR: /var/lib/nrw/models
+      AS_OF: ${AS_OF:-2025-12-01T18:30:00Z}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      SEED_ON_START: ${SEED_ON_START:-true}
+      FAULTS: ${FAULTS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./Data_Pack/Data_Pack:/data:ro
+      - nrw-data:/var/lib/nrw
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/healthz', timeout=2).status == 200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    image: nrw-web:local
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Load test (Phase 8):  docker compose --profile loadtest run --rm k6 run /scripts/queue.js
+  k6:
+    image: grafana/k6:0.55.0
+    profiles: ["loadtest"]
+    volumes:
+      - ./loadtest:/scripts:ro
+      - ./loadtest/results:/results
+    environment:
+      BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  nrw-data:
